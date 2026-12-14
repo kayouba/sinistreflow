@@ -15,6 +15,8 @@ export interface FiltresSinistres {
   statut?: StatutSinistre
   type?: TypeSinistre
   tardive?: boolean
+  /** Texte cherché dans la référence et le nom du titulaire. */
+  recherche?: string
   page?: number
   size?: number
   sort?: string

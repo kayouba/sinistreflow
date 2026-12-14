@@ -1,9 +1,11 @@
 import { Link } from 'react-router'
 import { LienBouton } from '../../components/Bouton'
 import { EnTetePage } from '../../components/EnTetePage'
-import { EtatChargement, EtatVide, MessageErreur } from '../../components/EtatsEcran'
+import { EtatVide, MessageErreur } from '../../components/EtatsEcran'
+import { SqueletteListe } from '../../components/Squelette'
 import { StatusBadge } from '../../components/StatusBadge'
-import { useSinistres } from '../../hooks/useSinistres'
+import { usePrechargerSinistre, useSinistres } from '../../hooks/useSinistres'
+import { useTitrePage } from '../../hooks/useTitrePage'
 import { formaterDate, formaterMontant, LIBELLES_TYPE_SINISTRE } from '../../libelles'
 import { SOCIETAIRE_COURANT } from '../../roles'
 
@@ -16,6 +18,8 @@ const FILTRES = { titulaire: SOCIETAIRE_COURANT, size: 100, sort: 'dateDeclarati
 export function MesSinistres() {
   // Pas de ngOnInit ni de subscribe : le hook lance l'appel et fait se réafficher le composant à chaque changement d'état
   const { data, isPending, isError, error, refetch } = useSinistres(FILTRES)
+  const precharger = usePrechargerSinistre()
+  useTitrePage('Mes sinistres')
 
   return (
     <>
@@ -25,7 +29,7 @@ export function MesSinistres() {
         actions={<LienBouton to="/societaire/declarer">Déclarer un sinistre</LienBouton>}
       />
 
-      {isPending && <EtatChargement message="Chargement de vos dossiers…" />}
+      {isPending && <SqueletteListe libelle="Chargement de vos dossiers…" />}
 
       {isError && (
         <MessageErreur titre="Impossible d'afficher vos dossiers" message={error.message} onReessayer={() => refetch()} />
@@ -40,11 +44,13 @@ export function MesSinistres() {
       )}
 
       {data && data.elements.length > 0 && (
-        <ul className="divide-y divide-slate-200 overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm">
+        <ul className="divide-y divide-slate-200 overflow-hidden rounded-lg border border-slate-200 bg-white">
           {data.elements.map((sinistre) => (
             <li key={sinistre.id}>
               <Link
                 to={`/societaire/sinistres/${sinistre.id}`}
+                onMouseEnter={() => precharger(sinistre.id)}
+                onFocus={() => precharger(sinistre.id)}
                 className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1 px-5 py-4 hover:bg-slate-50 focus-visible:bg-slate-50 focus-visible:outline-none sm:grid-cols-[11rem_1fr_8rem_auto]"
               >
                 <span className="font-mono text-sm font-medium text-primaire">{sinistre.reference}</span>

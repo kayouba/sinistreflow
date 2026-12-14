@@ -1,9 +1,12 @@
 import { Link, useSearchParams } from 'react-router'
 import { Bouton } from '../../components/Bouton'
 import { EnTetePage } from '../../components/EnTetePage'
-import { EtatChargement, EtatVide, MessageErreur } from '../../components/EtatsEcran'
+import { EtatVide, MessageErreur } from '../../components/EtatsEcran'
+import { SqueletteListe } from '../../components/Squelette'
+import { Icone } from '../../components/Icone'
 import { StatusBadge } from '../../components/StatusBadge'
-import { useSinistres } from '../../hooks/useSinistres'
+import { usePrechargerSinistre, useSinistres } from '../../hooks/useSinistres'
+import { useTitrePage } from '../../hooks/useTitrePage'
 import { formaterDate, formaterMontant, LIBELLES_TYPE_SINISTRE } from '../../libelles'
 import { BarreFiltres } from './dossiers/BarreFiltres'
 import { ecrireFiltres, lireFiltres, versFiltresApi, type FiltresListe } from './dossiers/filtresUrl'
@@ -17,6 +20,8 @@ export function ListeDossiers() {
   const [parametres, setParametres] = useSearchParams()
   const filtres = lireFiltres(parametres)
   const { data, isPending, isError, error, refetch, isPlaceholderData } = useSinistres(versFiltresApi(filtres))
+  const precharger = usePrechargerSinistre()
+  useTitrePage('Dossiers')
 
   function appliquer(nouveauxFiltres: FiltresListe) {
     setParametres(ecrireFiltres(nouveauxFiltres))
@@ -39,7 +44,7 @@ export function ListeDossiers() {
         onReinitialiser={() => appliquer({ page: 1, tri: filtres.tri })}
       />
 
-      {isPending && <EtatChargement message="Chargement des dossiers…" />}
+      {isPending && <SqueletteListe lignes={10} libelle="Chargement des dossiers…" />}
 
       {isError && <MessageErreur titre="Impossible d'afficher les dossiers" message={error.message} onReessayer={() => refetch()} />}
 
@@ -66,7 +71,7 @@ export function ListeDossiers() {
           </p>
           {/* Opacité réduite pendant le chargement d'une autre page : l'ancien résultat reste lisible */}
           <div
-            className={`overflow-x-auto rounded-lg border border-slate-200 bg-white shadow-sm transition-opacity ${
+            className={`overflow-x-auto rounded-lg border border-slate-200 bg-white transition-opacity ${
               isPlaceholderData ? 'opacity-60' : ''
             }`}
           >
@@ -85,7 +90,7 @@ export function ListeDossiers() {
                       className="inline-flex items-center gap-1 font-semibold uppercase tracking-wide hover:text-slate-900"
                     >
                       Déclaration
-                      <span aria-hidden="true">{filtres.tri === 'desc' ? '↓' : '↑'}</span>
+                      <Icone nom={filtres.tri === 'desc' ? 'bas' : 'haut'} className="h-3.5 w-3.5" />
                       <span className="sr-only">, trier par {filtres.tri === 'desc' ? 'plus anciennes' : 'plus récentes'} en premier</span>
                     </button>
                   </th>
@@ -97,7 +102,12 @@ export function ListeDossiers() {
                 {data.elements.map((sinistre) => (
                   <tr key={sinistre.id} className="hover:bg-slate-50">
                     <td className={`${CELLULE} whitespace-nowrap`}>
-                      <Link to={`/gestionnaire/dossiers/${sinistre.id}`} className="font-mono font-medium text-primaire hover:underline">
+                      <Link
+                        to={`/gestionnaire/dossiers/${sinistre.id}`}
+                        onMouseEnter={() => precharger(sinistre.id)}
+                        onFocus={() => precharger(sinistre.id)}
+                        className="font-mono font-medium text-primaire hover:underline"
+                      >
                         {sinistre.reference}
                       </Link>
                     </td>

@@ -1,4 +1,4 @@
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { keepPreviousData, queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   changerStatut,
   declarerSinistre,
@@ -39,12 +39,29 @@ export function estIdentifiantValide(id: number): boolean {
   return Number.isInteger(id) && id > 0
 }
 
-export function useSinistre(id: number) {
-  return useQuery({
+/**
+ * Définition unique de la requête « détail d'un dossier » (clé + fonction), partagée par
+ * useSinistre et par le préchargement : impossible qu'ils utilisent deux clés différentes.
+ */
+function optionsDetailSinistre(id: number) {
+  return queryOptions({
     queryKey: ['sinistres', 'detail', id],
     queryFn: () => obtenirSinistre(id),
     enabled: estIdentifiantValide(id),
   })
+}
+
+export function useSinistre(id: number) {
+  return useQuery(optionsDetailSinistre(id))
+}
+
+/**
+ * Renvoie une fonction qui charge un dossier en cache avant qu'on l'ouvre (au survol ou au focus d'un lien).
+ * Quand l'utilisateur clique, le détail s'affiche immédiatement. Sans effet si le cache est encore frais.
+ */
+export function usePrechargerSinistre() {
+  const queryClient = useQueryClient()
+  return (id: number) => queryClient.prefetchQuery(optionsDetailSinistre(id))
 }
 
 export function useTransitionsPossibles(id: number) {

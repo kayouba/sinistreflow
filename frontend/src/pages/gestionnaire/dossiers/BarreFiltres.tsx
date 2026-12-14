@@ -2,6 +2,7 @@ import { Bouton } from '../../../components/Bouton'
 import { CLASSES_CHAMP } from '../../../components/ChampFormulaire'
 import { LIBELLES_STATUT, LIBELLES_TYPE_SINISTRE } from '../../../libelles'
 import { STATUTS_SINISTRE, TYPES_SINISTRE } from '../../../types/api'
+import { ChampRecherche } from './ChampRecherche'
 import type { FiltresListe } from './filtresUrl'
 
 interface BarreFiltresProps {
@@ -13,10 +14,19 @@ interface BarreFiltresProps {
 
 /** Filtres sur une seule ligne au-dessus du tableau. Chaque changement s'applique immédiatement. */
 export function BarreFiltres({ filtres, onChange, onReinitialiser }: BarreFiltresProps) {
-  const filtreActif = filtres.statut !== undefined || filtres.type !== undefined || filtres.tardive !== undefined
+  const filtreActif =
+    filtres.statut !== undefined ||
+    filtres.type !== undefined ||
+    filtres.tardive !== undefined ||
+    filtres.recherche !== undefined
 
   return (
     <div className="mb-4 flex flex-wrap items-end gap-3">
+      <ChampRecherche
+        valeurAppliquee={filtres.recherche ?? ''}
+        onRecherche={(texte) => onChange({ recherche: texte === '' ? undefined : texte })}
+      />
+
       <div>
         <label htmlFor="filtre-statut" className="mb-1 block text-xs font-medium text-slate-600">
           Statut
