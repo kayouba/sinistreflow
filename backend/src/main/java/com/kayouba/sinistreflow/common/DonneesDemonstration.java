@@ -8,6 +8,8 @@ import com.kayouba.sinistreflow.sinistre.IndemnisationService;
 import com.kayouba.sinistreflow.sinistre.RegleDeclarationTardive;
 import com.kayouba.sinistreflow.sinistre.Sinistre;
 import com.kayouba.sinistreflow.sinistre.SinistreRepository;
+import com.kayouba.sinistreflow.sinistre.SinistreService;
+import com.kayouba.sinistreflow.sinistre.SinistreWorkflow;
 import com.kayouba.sinistreflow.sinistre.StatutSinistre;
 import com.kayouba.sinistreflow.sinistre.TypeSinistre;
 import org.slf4j.Logger;
@@ -17,6 +19,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.time.Clock;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.EnumSet;
@@ -38,14 +41,12 @@ import static com.kayouba.sinistreflow.sinistre.TypeSinistre.VOL;
 /**
  * Charge les données de démonstration au démarrage : 4 contrats et 18 sinistres.
  * Les dates sont relatives à aujourd'hui pour que la démo reste cohérente quel que soit le jour.
- * Les règles (déclaration tardive, indemnisation) sont celles de l'application, pas des valeurs en dur.
+ * Les règles (workflow, déclaration tardive, indemnisation) sont celles de l'application, pas des valeurs en dur.
  */
 @Component
 public class DonneesDemonstration implements CommandLineRunner {
 
     private static final Logger log = LoggerFactory.getLogger(DonneesDemonstration.class);
-
-    static final String GESTIONNAIRE = "Claire Moreau (gestionnaire)";
 
     /** Nombre de jours entre deux changements de statut dans les historiques générés. */
     private static final int JOURS_ENTRE_ETAPES = 3;
@@ -54,16 +55,21 @@ public class DonneesDemonstration implements CommandLineRunner {
     private final SinistreRepository sinistreRepository;
     private final RegleDeclarationTardive regleDeclarationTardive;
     private final IndemnisationService indemnisationService;
-    private final LocalDate aujourdHui = LocalDate.now();
+    private final SinistreWorkflow workflow;
+    private final LocalDate aujourdHui;
 
     public DonneesDemonstration(ContratRepository contratRepository,
                                 SinistreRepository sinistreRepository,
                                 RegleDeclarationTardive regleDeclarationTardive,
-                                IndemnisationService indemnisationService) {
+                                IndemnisationService indemnisationService,
+                                SinistreWorkflow workflow,
+                                Clock clock) {
         this.contratRepository = contratRepository;
         this.sinistreRepository = sinistreRepository;
         this.regleDeclarationTardive = regleDeclarationTardive;
         this.indemnisationService = indemnisationService;
+        this.workflow = workflow;
+        this.aujourdHui = LocalDate.now(clock);
     }
 
     @Override
@@ -181,6 +187,7 @@ public class DonneesDemonstration implements CommandLineRunner {
 
         for (StatutSinistre statut : List.of(parcours)) {
             date = date.plusDays(JOURS_ENTRE_ETAPES);
+            workflow.verifierTransition(sinistre.getStatut(), statut);
             if (date.toLocalDate().isAfter(aujourdHui)) {
                 throw new IllegalStateException("Historique de démonstration dans le futur pour : " + description);
             }
@@ -189,7 +196,7 @@ public class DonneesDemonstration implements CommandLineRunner {
                         sinistre.getMontantEstime(), contrat.getFranchise(), contrat.getPlafond()));
             }
             String commentaire = (statut == REFUSE) ? motifRefus : commentaireParDefaut(statut);
-            sinistre.changerStatut(statut, GESTIONNAIRE, commentaire, date);
+            sinistre.changerStatut(statut, SinistreService.AUTEUR_GESTIONNAIRE, commentaire, date);
         }
 
         sinistreRepository.save(sinistre);
