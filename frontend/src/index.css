@@ -1,0 +1,21 @@
+/* Police Inter servie par l'application elle-même (paquet npm), sans appel à un service externe */
+@import '@fontsource-variable/inter';
+@import 'tailwindcss';
+
+/*
+ * Jetons de design : chaque variable --color-xxx devient des classes Tailwind (bg-xxx, text-xxx, border-xxx).
+ * Couleur principale : bleu profond. Couleurs des statuts : voir src/components/StatusBadge (étape suivante).
+ */
+@theme {
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+
+  --color-primaire: #1e3a8a;
+  --color-primaire-fonce: #172554;
+  --color-primaire-clair: #eff6ff;
+  --color-fond: #f6f7f9;
+}
+
+body {
+  @apply bg-fond text-slate-900 antialiased;
+}
