@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   changerStatut,
   declarerSinistre,
@@ -17,6 +17,8 @@ export function useSinistres(filtres: FiltresSinistres) {
   return useQuery({
     queryKey: ['sinistres', 'liste', filtres],
     queryFn: () => rechercherSinistres(filtres),
+    // Pendant le chargement d'une autre page ou d'un autre filtre, on garde l'ancien résultat affiché
+    placeholderData: keepPreviousData,
   })
 }
 
