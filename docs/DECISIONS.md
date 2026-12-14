@@ -340,3 +340,15 @@ Chaque décision structurante du projet : contexte, décision, alternatives éca
 - **Alternatives écartées** : une phrase de synthèse suivie d'un tableau à barres intégrées en CSS (très lisible, mais Recharts n'aurait plus servi, et le chargement à la demande non plus) ; garder les cartes en changeant seulement les couleurs.
 - **Justification** : un outil de gestion d'assureur est dense et se lit comme un document. La hiérarchie portée par la taille, la graisse et l'alignement vieillit mieux qu'une accumulation de boîtes, et laisse ressortir les vrais signaux (statuts, déclarations tardives).
 - **Détail technique** : les filets du bandeau sont l'espace de 1 px entre les cases d'une grille posée sur un fond gris (`gap-px`). Ils restent justes en 4 colonnes comme en 2, sans bordure à calculer case par case.
+
+## D50. Tests frontend : Vitest et React Testing Library
+
+- **Décision** : Vitest réutilise la configuration de Vite (même compilation que l'application), avec un DOM simulé (`jsdom`). React Testing Library rend les composants et les manipule comme un utilisateur : on cherche un champ par son libellé, un bouton par son nom, jamais par une classe CSS ou une structure interne. Les fonctions d'API sont remplacées par des fonctions simulées (`vi.mock`), et un utilitaire `rendre()` fournit à chaque test un cache de requêtes neuf, un routeur et les notifications.
+- **Ce qui est testé** (23 tests) :
+  - la couleur de chaque statut (`StatusBadge`) ;
+  - le formulaire de déclaration : messages des champs obligatoires, garanties proposées selon le contrat, affichage d'une erreur 422, montant saisi avec une virgule et envoyé en nombre ;
+  - la frise de progression (fonction pure) ;
+  - la lecture et l'écriture des filtres d'URL ;
+  - le debounce de la recherche, avec une horloge simulée (`vi.useFakeTimers`).
+- **Alternatives écartées** : Jest (configuration séparée à maintenir à côté de Vite) ; Enzyme (abandonné, et centré sur les détails d'implémentation) ; des tests de bout en bout Playwright (plus lents, et le parcours complet est déjà couvert côté backend par un test d'intégration).
+- **Justification** : peu de tests, mais sur ce qui peut casser silencieusement (règles d'affichage, validation, synchronisation avec l'URL). Le fait que les tests passent par les libellés vérifie au passage l'accessibilité : un champ sans `<label>` relié ne serait pas trouvé.
