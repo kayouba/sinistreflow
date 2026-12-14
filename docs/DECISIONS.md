@@ -278,7 +278,7 @@ Chaque décision structurante du projet : contexte, décision, alternatives éca
 - **Décision** : répartition par type en barres horizontales (les libellés longs comme « Catastrophe naturelle » restent lisibles), dans la couleur principale, sans légende puisqu'il n'y a qu'une série. Barres fines au bout arrondi, grille verticale discrète, info-bulle au survol. Un tableau masqué visuellement (`sr-only`) donne les mêmes chiffres aux lecteurs d'écran, et le graphique est `aria-hidden`.
 - **Alternatives écartées** : un camembert (comparer des angles est moins précis que comparer des longueurs) ; une couleur par type (la couleur n'apporterait aucune information, puisque le libellé est déjà sur l'axe).
 - **Point technique** : npm installait `react-is` 19 sous Recharts. `react-is` sert à reconnaître les éléments React, et sa version 19 suit le format d'éléments de React 19. `react-is` 18.3.1 est donc déclaré explicitement, dans la plage acceptée par Recharts, pour rester cohérent avec React 18.
-- **Limite** : Recharts porte le JavaScript à environ 850 Ko non compressé, et Vite le signale. L'évolution serait de charger l'écran du tableau de bord à la demande (`React.lazy` sur la route), pour que le sociétaire ne télécharge jamais la bibliothèque de graphiques.
+- **Poids** : Recharts portait le JavaScript à environ 850 Ko non compressé. Résolu par le chargement à la demande du tableau de bord (D43).
 
 ## D42. Liste des dossiers : filtres, tri et page dans l'URL
 
@@ -286,3 +286,45 @@ Chaque décision structurante du projet : contexte, décision, alternatives éca
 - **Alternatives écartées** : filtres dans un `useState` (perdus au rechargement, impossibles à partager, bouton « Précédent » inopérant).
 - **Justification** : même principe que pour le rôle (D26) : l'URL est la source de vérité. Le tableau de bord en profite : la carte des déclarations tardives renvoie vers `/gestionnaire/dossiers?tardive=true`. Ce lien montre *toutes* les tardives, closes comprises, car la liste ne filtre que sur un statut à la fois. Le libellé du lien le dit.
 - **Accessibilité** : `<caption>` qui décrit le tri, `aria-sort` sur la colonne triée, un bouton dans l'en-tête de colonne, le nombre de résultats annoncé (`aria-live`), une pagination dans un `<nav>` nommé.
+
+## D43. Chargement à la demande du tableau de bord (`React.lazy` + `Suspense`)
+
+- **Décision** : seul l'écran du tableau de bord, qui embarque Recharts, est chargé avec `lazy()`. Vite en fait un fichier séparé (420 Ko), téléchargé à la première visite de l'écran. Le fichier principal passe de 850 à 441 Ko (139 Ko compressé), et l'avertissement de Vite disparaît. Le `<Suspense>` placé autour de l'`<Outlet />` du Layout affiche un squelette pendant le téléchargement.
+- **Alternatives écartées** : tout charger à la demande, écran par écran (aucun gain mesurable pour des écrans légers, et un chargement de plus à chaque navigation) ; la propriété `lazy` des routes de React Router (valable, mais `React.lazy` + `Suspense` est le mécanisme de React lui-même, utilisable partout).
+- **Justification** : on découpe là où se trouve le poids. Un sociétaire ne télécharge jamais la bibliothèque de graphiques.
+
+## D44. Error boundary de route
+
+- **Décision** : une route intermédiaire sans chemin porte `errorElement: <PageErreur />`. Une erreur levée pendant l'affichage d'une page, ou l'échec du téléchargement d'un écran chargé à la demande (par exemple après une mise en production), affiche un message dans le Layout. L'en-tête et la navigation restent utilisables, avec un bouton de rechargement.
+- **Justification** : sans error boundary, une erreur d'affichage démonte toute l'application et laisse une page blanche. Vérifié en ajoutant temporairement une erreur dans le composant du tableau de bord.
+- **Comparaison Angular** : l'équivalent le plus proche est un `ErrorHandler` global. En React, la gestion est locale à une partie de l'arbre de composants.
+
+## D45. Notifications toast : Context, hook personnalisé et portail
+
+- **Décision** : `NotificationsProvider` (à la racine, dans `main.tsx`) garde la liste des messages et expose `notifier(message, type)` par un Context. Les composants l'utilisent via le hook `useNotifications()`, qui lève une erreur explicite s'il est appelé hors du Provider. Les toasts sont rendus dans `<body>` par `createPortal` (au-dessus de tout, jamais coupés par un conteneur), dans une zone `aria-live="polite"`. Chacun se retire seul après 5 secondes : son minuteur est créé dans un `useEffect` et annulé au nettoyage. `useCallback` et `useMemo` gardent des références stables, pour ne pas relancer les minuteurs ni réafficher les composants abonnés inutilement.
+- **Utilisations** : confirmation d'un changement de statut (remplace le message local du panneau d'instruction), et copie de la référence d'un dossier dans le presse-papiers, avec un toast d'avertissement si le navigateur refuse l'accès.
+- **Alternatives écartées** : une bibliothèque (react-hot-toast, sonner) : environ 80 lignes suffisent, sans dépendance, et le code illustre quatre notions React.
+- **Comparaison Angular** : le Context joue le rôle d'un service `providedIn: 'root'`. Le portail est l'équivalent de l'Overlay du CDK Angular.
+
+## D46. Recherche « au fil de la frappe » avec debounce
+
+- **Décision** : un champ libre (référence ou sociétaire) dans la liste gestionnaire. Côté backend, un paramètre `recherche` (`like` insensible à la casse sur la référence et le titulaire). Les critères de la liste sont regroupés dans un record `CriteresRecherche`, pour garder une signature de service lisible. Côté frontend, la saisie est un état local. Un `useEffect` lance un minuteur de 300 ms à chaque frappe, et son nettoyage annule le précédent : seule la dernière saisie part vers l'API (4 frappes donnent 1 requête, vérifié). La recherche appliquée est stockée dans l'URL (`?q=`), comme les autres filtres.
+- **Synchronisation avec l'URL** : si la recherche change sans passer par le champ (« Réinitialiser », bouton « Précédent »), la saisie est réalignée pendant l'affichage. C'est le schéma recommandé par la documentation React pour « ajuster un état quand une prop change ».
+- **Alternative écartée** : un hook `useDebounce(valeur)` qui renvoie une valeur retardée. Après « Réinitialiser », l'ancienne valeur retardée arriverait 300 ms plus tard et réappliquerait la recherche effacée. Le minuteur annulé par le nettoyage n'a pas ce défaut.
+
+## D47. Préchargement au survol (`prefetchQuery`)
+
+- **Décision** : au survol ou au focus clavier d'un lien vers un dossier (liste gestionnaire, « Mes sinistres »), le détail est chargé dans le cache de TanStack Query. Au clic, l'écran s'affiche immédiatement, sans squelette (vérifié). La définition de la requête (clé et fonction) est écrite une seule fois avec `queryOptions` et partagée entre `useSinistre` et le préchargement.
+- **Justification** : le temps de survol (quelques centaines de millisecondes) suffit à masquer le temps de réponse. Si le cache est encore frais, le préchargement ne fait rien.
+
+## D48. Finitions d'expérience utilisateur
+
+- **Frise de progression** (suivi sociétaire) : les 7 statuts techniques sont regroupés en 5 étapes lisibles (déclaration, instruction, décision, indemnisation, clôture). Le calcul est une fonction pure (`etapesProgression`), séparée de l'affichage, donc testable sans rendu. Un dossier refusé affiche « Refusé » à l'étape de décision, et « Sans objet » pour l'indemnisation.
+- **Squelettes de chargement** à la place des spinners sur les listes, les fiches de dossier et le tableau de bord : la forme de la page apparaît tout de suite.
+- **Titre d'onglet par page** (hook `useTitrePage`), par exemple « Dossier SIN-2026-000017 · SinistreFlow ».
+- **Direction visuelle « suisse »**, compatible avec la charte du cadrage :
+  - fond neutre `#F7F7F8` et une seule famille sans-serif (Inter) ;
+  - un seul accent, le bleu Klein `#002FA7`, qui reste un bleu profond ;
+  - des filets de 1 px au lieu d'ombres sur les blocs (seuls les toasts, qui flottent, en gardent une) ;
+  - les grands chiffres des indicateurs comme élément de composition.
+- **Icônes SVG** dessinées en ligne (`Icone`) à la place des caractères Unicode utilisés comme icônes (coche, flèches) : rendu identique partout, et toujours accompagnées d'un texte.
