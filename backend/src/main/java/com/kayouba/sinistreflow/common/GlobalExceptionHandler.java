@@ -3,7 +3,6 @@ package com.kayouba.sinistreflow.common;
 import jakarta.servlet.http.HttpServletRequest;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.data.mapping.PropertyReferenceException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -71,11 +70,9 @@ public class GlobalExceptionHandler {
                 "Valeur invalide pour le paramètre « " + e.getName() + " » : " + e.getValue(), requete);
     }
 
-    /** Tri demandé sur un champ qui n'existe pas (ex. ?sort=inconnu). */
-    @ExceptionHandler(PropertyReferenceException.class)
-    public ResponseEntity<ErreurResponse> triInvalide(PropertyReferenceException e, HttpServletRequest requete) {
-        return reponse(HttpStatus.BAD_REQUEST, "DONNEES_INVALIDES",
-                "Tri impossible sur le champ « " + e.getPropertyName() + " ».", requete);
+    @ExceptionHandler(ParametreInvalideException.class)
+    public ResponseEntity<ErreurResponse> parametreRefuse(ParametreInvalideException e, HttpServletRequest requete) {
+        return reponse(HttpStatus.BAD_REQUEST, e.getCode(), e.getMessage(), requete);
     }
 
     /** URL qui ne correspond à aucun endpoint. */

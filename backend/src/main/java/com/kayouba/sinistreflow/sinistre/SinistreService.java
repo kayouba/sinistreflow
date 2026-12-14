@@ -1,12 +1,14 @@
 package com.kayouba.sinistreflow.sinistre;
 
 import com.kayouba.sinistreflow.common.PageResponse;
+import com.kayouba.sinistreflow.common.ParametreInvalideException;
 import com.kayouba.sinistreflow.common.RegleMetierException;
 import com.kayouba.sinistreflow.common.RessourceIntrouvableException;
 import com.kayouba.sinistreflow.sinistre.dto.SinistreDetailDto;
 import com.kayouba.sinistreflow.sinistre.dto.SinistreResumeDto;
 import com.kayouba.sinistreflow.sinistre.dto.TransitionRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -27,6 +29,14 @@ public class SinistreService {
      */
     public static final String AUTEUR_GESTIONNAIRE = "Claire Moreau (gestionnaire)";
 
+    /**
+     * Champs sur lesquels la liste peut être triée (?sort=champ,asc|desc).
+     * Liste blanche : la requête étant écrite à la main, Spring Data ajouterait n'importe quel champ
+     * au ORDER BY sans le vérifier, et un champ inconnu provoquerait une erreur 500.
+     */
+    private static final Set<String> CHAMPS_TRIABLES =
+            Set.of("reference", "type", "statut", "dateSurvenance", "dateDeclaration", "montantEstime");
+
     private final SinistreRepository sinistreRepository;
     private final SinistreWorkflow workflow;
     private final IndemnisationService indemnisationService;
@@ -42,6 +52,12 @@ public class SinistreService {
 
     public PageResponse<SinistreResumeDto> rechercher(StatutSinistre statut, TypeSinistre type, Boolean tardive,
                                                       String titulaire, Pageable pageable) {
+        for (Sort.Order ordre : pageable.getSort()) {
+            if (!CHAMPS_TRIABLES.contains(ordre.getProperty())) {
+                throw new ParametreInvalideException("Tri impossible sur le champ « " + ordre.getProperty()
+                        + " ». Champs autorisés : " + String.join(", ", CHAMPS_TRIABLES.stream().sorted().toList()) + ".");
+            }
+        }
         return PageResponse.depuis(
                 sinistreRepository.rechercher(statut, type, tardive, titulaire, pageable),
                 SinistreResumeDto::depuis);
