@@ -234,3 +234,28 @@ Chaque décision structurante du projet : contexte, décision, alternatives éca
 
 - **Décision** : trois composants (`EtatChargement`, `MessageErreur`, `EtatVide`) sont utilisés par chaque écran alimenté par l'API. `MessageErreur` porte `role="alert"` et peut proposer « Réessayer ». Chaque champ a un `<label>` relié, `aria-invalid` quand il est en erreur et `aria-describedby` vers son message. La barre d'étapes est un `role="progressbar"` avec `aria-current="step"`, et le focus va sur le titre de l'étape à chaque changement.
 - **Justification** : la règle « chaque écran gère chargement, erreur et vide » est appliquée de la même façon partout, avec le même rendu. Les couleurs des statuts sont définies une seule fois (`COULEURS_STATUT` dans `StatusBadge`).
+
+## D36. Boutons d'action générés par le backend
+
+- **Décision** : le panneau « Instruction » du gestionnaire appelle `GET /api/sinistres/{id}/transitions-possibles` et affiche un bouton par statut renvoyé, avec un libellé d'action (`LIBELLES_ACTION` : « Prendre en charge », « Missionner un expert »...). Le frontend ne contient aucune règle de workflow.
+- **Alternatives écartées** : recopier la table des transitions en TypeScript (deux sources de vérité qui finiraient par diverger).
+- **Justification** : le workflow est défini à un seul endroit (`SinistreWorkflow`, D16). Ajouter une transition côté Java fait apparaître le bouton sans toucher au frontend.
+- **Détails** : un clic ouvre une étape de confirmation avec un commentaire. Il est obligatoire pour un refus : la vérification se fait dans le navigateur pour un retour immédiat, et le backend la refait (422 `MOTIF_REFUS_OBLIGATOIRE`). Avant « Indemniser », la formule et les montants du contrat sont rappelés, mais le calcul reste fait par le backend. Le panneau gère son état avec quelques `useState` : un seul champ ne justifie pas React Hook Form.
+
+## D37. Mise à jour du cache après un changement de statut, et gestion du 409
+
+- **Décision** : après un changement de statut réussi, la réponse (le dossier à jour) est écrite directement dans le cache (`setQueryData`) pour un affichage immédiat. Ensuite, tout ce qui commence par `['sinistres']` est invalidé : listes et transitions possibles. En cas de **409**, c'est-à-dire si le dossier a changé de statut entre l'affichage et le clic (autre gestionnaire, autre onglet), le dossier est rechargé. Le panneau revient alors à la liste des actions, à jour, avec le message « Le dossier a été modifié entre-temps ».
+- **Alternatives écartées** : mise à jour « optimiste » avant la réponse (inutile pour une action rare et rapide, et il faudrait annuler en cas d'erreur) ; recharger toute la page.
+- **Justification** : le 409 n'est pas une erreur de l'utilisateur. L'interface lui montre l'état réel au lieu de le laisser devant des boutons périmés. Vérifié dans le navigateur en simulant un second gestionnaire avec `curl`.
+- **Limite** : deux transitions *autorisées* envoyées en même temps ne sont pas détectées, car le backend n'a pas de verrou optimiste. L'évolution serait un champ `@Version` JPA sur `Sinistre`, renvoyé par le frontend.
+
+## D38. Suivi sociétaire : statut expliqué et calcul transparent
+
+- **Décision** : l'écran de suivi traduit chaque statut en une phrase compréhensible (« Un expert a été missionné pour évaluer les dommages... »). Une fois l'indemnisation calculée, il affiche le montant avec son détail : estimation, franchise déduite, plafond. La frise (`Timeline`) est le même composant que côté gestionnaire. La « déclaration tardive », information interne à l'instruction, n'est pas affichée au sociétaire.
+- **Justification** : le sociétaire comprend où en est son dossier et comment le montant a été obtenu, ce qui limite les appels au service client.
+- **Limite assumée** : sans authentification, un sociétaire peut ouvrir n'importe quel dossier en changeant l'identifiant dans l'URL. Masquer ce cas côté navigateur ne protégerait rien. La vraie protection serait côté backend : vérifier que le dossier appartient à l'utilisateur connecté, une fois Spring Security en place.
+
+## D39. Identifiant d'URL invalide traité sans appel réseau
+
+- **Décision** : `useSinistre(id)` n'interroge l'API que si l'identifiant de l'URL est un entier positif (`enabled: estIdentifiantValide(id)`). Un identifiant invalide (`/dossiers/abc`) et un 404 de l'API affichent le même écran « Dossier introuvable », avec un lien de retour.
+- **Justification** : une requête désactivée resterait indéfiniment « en chargement ». Ce cas est donc traité avant les autres états.
