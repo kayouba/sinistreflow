@@ -71,13 +71,13 @@ export function ListeDossiers() {
           </p>
           {/* Opacité réduite pendant le chargement d'une autre page : l'ancien résultat reste lisible */}
           <div
-            className={`overflow-x-auto rounded-lg border border-slate-200 bg-white transition-opacity ${
+            className={`overflow-x-auto border-t border-slate-900 transition-opacity ${
               isPlaceholderData ? 'opacity-60' : ''
             }`}
           >
             <table className="min-w-full divide-y divide-slate-200">
               <caption className="sr-only">Liste des dossiers de sinistre, triée par date de déclaration ({libelleTri})</caption>
-              <thead className="bg-slate-50">
+              <thead>
                 <tr>
                   <th scope="col" className={ENTETE}>Référence</th>
                   <th scope="col" className={ENTETE}>Sociétaire</th>
@@ -122,7 +122,7 @@ export function ListeDossiers() {
                         </span>
                       )}
                     </td>
-                    <td className={`${CELLULE} whitespace-nowrap text-right font-mono tabular-nums`}>
+                    <td className={`${CELLULE} whitespace-nowrap text-right tabular-nums`}>
                       {formaterMontant(sinistre.montantEstime)}
                     </td>
                     <td className={CELLULE}>

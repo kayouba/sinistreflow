@@ -23,18 +23,10 @@ export function Layout() {
 
       <header className="border-b border-slate-200 bg-white">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-8 gap-y-3 px-4 py-3 sm:px-6">
-          <div className="flex items-center gap-2.5">
-            <span
-              aria-hidden="true"
-              className="flex h-8 w-8 items-center justify-center rounded-md bg-primaire text-sm font-bold text-white"
-            >
-              SF
-            </span>
-            <div className="leading-tight">
-              <p className="font-semibold text-slate-900">SinistreFlow</p>
-              <p className="text-xs text-slate-500">Gestion des sinistres</p>
-            </div>
-          </div>
+          <p className="leading-tight">
+            <span className="block text-base font-semibold tracking-tight text-slate-900">SinistreFlow</span>
+            <span className="block text-xs text-slate-500">Gestion des sinistres</span>
+          </p>
 
           <nav aria-label={`Navigation de l'espace ${espace.libelle}`} className="order-last w-full sm:order-none sm:w-auto">
             <ul className="flex gap-1">

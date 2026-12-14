@@ -9,7 +9,7 @@ export function ConfirmationDeclaration({ sinistre }: { sinistre: SinistreDetail
   return (
     <section
       aria-labelledby="titre-confirmation"
-      className="mx-auto max-w-xl rounded-lg border border-slate-200 bg-white p-8 text-center"
+      className="mx-auto max-w-xl rounded-md border border-slate-300 bg-white p-8 text-center"
     >
       <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-green-100 text-green-700">
         <Icone nom="coche" className="h-6 w-6" />

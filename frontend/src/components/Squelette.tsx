@@ -10,10 +10,10 @@ function Bloc({ className }: { className: string }) {
 
 export function SqueletteListe({ lignes = 5, libelle }: { lignes?: number; libelle: string }) {
   return (
-    <div role="status" className="divide-y divide-slate-200 rounded-lg border border-slate-200 bg-white">
+    <div role="status" className="divide-y divide-slate-200 border-y border-t-slate-900 border-b-slate-200">
       <span className="sr-only">{libelle}</span>
       {Array.from({ length: lignes }, (_, index) => (
-        <div key={index} className="flex items-center gap-6 px-5 py-4">
+        <div key={index} className="flex items-center gap-6 py-4">
           <Bloc className="h-4 w-32" />
           <Bloc className="h-4 flex-1" />
           <Bloc className="h-4 w-20" />
@@ -26,16 +26,16 @@ export function SqueletteListe({ lignes = 5, libelle }: { lignes?: number; libel
 
 export function SqueletteDossier({ libelle }: { libelle: string }) {
   return (
-    <div role="status" className="space-y-6">
+    <div role="status" className="space-y-8">
       <span className="sr-only">{libelle}</span>
       <Bloc className="h-8 w-64" />
-      <div className="grid gap-6 lg:grid-cols-3">
-        <div className="space-y-3 rounded-lg border border-slate-200 bg-white p-6 lg:col-span-2">
+      <div className="grid gap-10 lg:grid-cols-3">
+        <div className="space-y-3 border-t border-slate-900 pt-4 lg:col-span-2">
           {Array.from({ length: 6 }, (_, index) => (
             <Bloc key={index} className="h-4 w-full" />
           ))}
         </div>
-        <div className="space-y-3 rounded-lg border border-slate-200 bg-white p-6">
+        <div className="space-y-3 rounded-md border border-slate-300 p-5">
           <Bloc className="h-9 w-full" />
           <Bloc className="h-9 w-full" />
         </div>
@@ -46,17 +46,21 @@ export function SqueletteDossier({ libelle }: { libelle: string }) {
 
 export function SqueletteIndicateurs({ libelle }: { libelle: string }) {
   return (
-    <div role="status" className="space-y-6">
+    <div role="status" className="space-y-12">
       <span className="sr-only">{libelle}</span>
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-px border-y border-t-slate-900 border-b-slate-200 bg-slate-200 lg:grid-cols-4">
         {Array.from({ length: 4 }, (_, index) => (
-          <div key={index} className="space-y-3 rounded-lg border border-slate-200 bg-white p-5">
+          <div key={index} className="space-y-3 bg-white px-5 py-5">
             <Bloc className="h-4 w-32" />
-            <Bloc className="h-8 w-16" />
+            <Bloc className="h-9 w-16" />
           </div>
         ))}
       </div>
-      <Bloc className="h-72 w-full rounded-lg" />
+      <div className="space-y-3 border-t border-slate-900 pt-4">
+        {Array.from({ length: 6 }, (_, index) => (
+          <Bloc key={index} className="h-3 w-full" />
+        ))}
+      </div>
     </div>
   )
 }

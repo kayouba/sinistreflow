@@ -44,14 +44,14 @@ export function MesSinistres() {
       )}
 
       {data && data.elements.length > 0 && (
-        <ul className="divide-y divide-slate-200 overflow-hidden rounded-lg border border-slate-200 bg-white">
+        <ul className="divide-y divide-slate-200 border-y border-t-slate-900 border-b-slate-200">
           {data.elements.map((sinistre) => (
             <li key={sinistre.id}>
               <Link
                 to={`/societaire/sinistres/${sinistre.id}`}
                 onMouseEnter={() => precharger(sinistre.id)}
                 onFocus={() => precharger(sinistre.id)}
-                className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1 px-5 py-4 hover:bg-slate-50 focus-visible:bg-slate-50 focus-visible:outline-none sm:grid-cols-[11rem_1fr_8rem_auto]"
+                className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1 px-2 py-4 hover:bg-slate-50 focus-visible:bg-slate-50 focus-visible:outline-none sm:grid-cols-[11rem_1fr_8rem_auto]"
               >
                 <span className="font-mono text-sm font-medium text-primaire">{sinistre.reference}</span>
                 <span className="justify-self-end sm:order-last">
@@ -62,7 +62,7 @@ export function MesSinistres() {
                   <span className="text-slate-500"> · survenu le {formaterDate(sinistre.dateSurvenance)}</span>
                   <span className="block font-mono text-xs text-slate-500">Contrat {sinistre.numeroContrat}</span>
                 </span>
-                <span className="text-right font-mono text-sm tabular-nums text-slate-700">
+                <span className="text-right text-sm tabular-nums text-slate-700">
                   {formaterMontant(sinistre.montantEstime)}
                 </span>
               </Link>

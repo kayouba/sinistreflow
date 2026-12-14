@@ -94,7 +94,7 @@ export function DeclarerSinistre() {
     <>
       <EnTetePage titre="Déclarer un sinistre" description="Votre déclaration est transmise à votre gestionnaire dès sa confirmation." />
 
-      <div className="mx-auto max-w-3xl rounded-lg border border-slate-200 bg-white p-6 sm:p-8">
+      <div className="mx-auto max-w-3xl rounded-md border border-slate-300 bg-white p-6 sm:p-8">
         <BarreEtapes etapes={ETAPES} etapeCourante={etape} />
 
         {contrats.isPending && <EtatChargement message="Chargement de vos contrats…" />}

@@ -31,7 +31,7 @@ export function ProgressionDossier({ sinistre }: { sinistre: SinistreDetail }) {
             />
           )}
           <span
-            className={`relative z-10 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 font-mono text-xs font-semibold ${PASTILLE[etape.etat]}`}
+            className={`relative z-10 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 text-xs font-semibold ${PASTILLE[etape.etat]}`}
           >
             {etape.etat === 'terminee' ? <Icone nom="coche" /> : index + 1}
           </span>

@@ -100,9 +100,9 @@ export function PanneauInstruction({ sinistre }: { sinistre: SinistreDetail }) {
           {actionChoisie === 'INDEMNISE' && (
             <p className="rounded-md bg-slate-50 p-3 text-sm text-slate-700">
               Le montant sera calculé par le système : montant estimé{' '}
-              <span className="font-mono">{formaterMontant(sinistre.montantEstime)}</span> moins la franchise{' '}
-              <span className="font-mono">{formaterMontant(sinistre.contrat.franchise)}</span>, dans la limite du plafond{' '}
-              <span className="font-mono">{formaterMontant(sinistre.contrat.plafond)}</span>.
+              <span className="tabular-nums">{formaterMontant(sinistre.montantEstime)}</span> moins la franchise{' '}
+              <span className="tabular-nums">{formaterMontant(sinistre.contrat.franchise)}</span>, dans la limite du plafond{' '}
+              <span className="tabular-nums">{formaterMontant(sinistre.contrat.plafond)}</span>.
             </p>
           )}
 

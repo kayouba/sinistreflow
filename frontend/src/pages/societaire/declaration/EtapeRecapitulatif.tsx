@@ -23,12 +23,12 @@ export function EtapeRecapitulatif({ contrat }: { contrat: Contrat }) {
           <span className="whitespace-pre-line">{valeurs.description}</span>
         </Information>
         <Information large terme="Montant estimé">
-          <span className="font-mono">{formaterMontant(montant)}</span>
+          <span className="tabular-nums">{formaterMontant(montant)}</span>
         </Information>
       </ListeInformations>
       <p className="mt-4 rounded-md bg-slate-50 p-3 text-xs text-slate-600">
-        Rappel de votre contrat : franchise de <span className="font-mono">{formaterMontant(contrat.franchise)}</span>,
-        indemnisation plafonnée à <span className="font-mono">{formaterMontant(contrat.plafond)}</span> par sinistre.
+        Rappel de votre contrat : franchise de <span className="tabular-nums">{formaterMontant(contrat.franchise)}</span>,
+        indemnisation plafonnée à <span className="tabular-nums">{formaterMontant(contrat.plafond)}</span> par sinistre.
       </p>
     </div>
   )

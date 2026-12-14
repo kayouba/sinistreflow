@@ -41,8 +41,8 @@ export function EtapeContrat({ contrats }: { contrats: Contrat[] }) {
                       Garanties : {contrat.garanties.map((g) => LIBELLES_TYPE_SINISTRE[g]).join(', ')}
                     </span>
                     <span className="mt-1 block text-slate-600">
-                      Franchise <span className="font-mono">{formaterMontant(contrat.franchise)}</span>, plafond{' '}
-                      <span className="font-mono">{formaterMontant(contrat.plafond)}</span>
+                      Franchise <span className="tabular-nums">{formaterMontant(contrat.franchise)}</span>, plafond{' '}
+                      <span className="tabular-nums">{formaterMontant(contrat.plafond)}</span>
                     </span>
                   </>
                 ) : (

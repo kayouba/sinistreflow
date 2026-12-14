@@ -4,7 +4,7 @@
 
 /*
  * Jetons de design : chaque variable --color-xxx devient des classes Tailwind (bg-xxx, text-xxx, border-xxx).
- * Direction « suisse » : fond neutre, une seule famille sans-serif, un seul accent (bleu Klein),
+ * Direction « suisse » : fond blanc, une seule famille sans-serif, un seul accent (bleu Klein),
  * des filets de 1 px plutôt que des ombres. Couleurs des statuts : src/components/StatusBadge.
  */
 @theme {
@@ -14,7 +14,7 @@
   --color-primaire: #002fa7;
   --color-primaire-fonce: #00207a;
   --color-primaire-clair: #eef2fc;
-  --color-fond: #f7f7f8;
+  --color-fond: #ffffff;
 }
 
 body {

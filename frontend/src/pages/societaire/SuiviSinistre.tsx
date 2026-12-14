@@ -1,6 +1,6 @@
 import { Link, useParams } from 'react-router'
 import { BoutonCopier } from '../../components/BoutonCopier'
-import { Carte } from '../../components/Carte'
+import { Section } from '../../components/Section'
 import { DossierIntrouvable } from '../../components/DossierIntrouvable'
 import { EnTetePage } from '../../components/EnTetePage'
 import { MessageErreur } from '../../components/EtatsEcran'
@@ -62,33 +62,33 @@ export function SuiviSinistre() {
         }
       />
 
-      <div className="space-y-6">
-        <Carte titre="Où en est votre dossier ?">
+      <div className="space-y-10">
+        <Section titre="Où en est votre dossier ?">
           <ProgressionDossier sinistre={sinistre} />
           <p className="mt-6 border-t border-slate-200 pt-4 text-sm text-slate-700">{EXPLICATIONS[sinistre.statut]}</p>
           {sinistre.montantIndemnise !== null && (
-            <div className="mt-4 rounded-lg bg-emerald-50 p-4 ring-1 ring-inset ring-emerald-200">
-              <p className="text-sm text-emerald-900">Montant de votre indemnisation</p>
-              <p className="mt-1 font-mono text-2xl font-semibold text-emerald-800">
+            <div className="mt-6">
+              <p className="text-sm text-slate-600">Montant de votre indemnisation</p>
+              <p className="mt-1 text-3xl font-semibold tracking-tight tabular-nums text-emerald-800">
                 {formaterMontant(sinistre.montantIndemnise)}
               </p>
-              <p className="mt-2 text-xs text-emerald-900">
-                Calculé sur votre estimation de <span className="font-mono">{formaterMontant(sinistre.montantEstime)}</span>,
-                après déduction de la franchise de <span className="font-mono">{formaterMontant(contrat.franchise)}</span>, dans
-                la limite du plafond de <span className="font-mono">{formaterMontant(contrat.plafond)}</span>.
+              <p className="mt-1 text-sm text-slate-500">
+                Calculé sur votre estimation de <span className="tabular-nums">{formaterMontant(sinistre.montantEstime)}</span>,
+                après déduction de la franchise de <span className="tabular-nums">{formaterMontant(contrat.franchise)}</span>, dans
+                la limite du plafond de <span className="tabular-nums">{formaterMontant(contrat.plafond)}</span>.
               </p>
             </div>
           )}
-        </Carte>
+        </Section>
 
-        <div className="grid gap-6 lg:grid-cols-5">
+        <div className="grid gap-10 lg:grid-cols-5">
           <div className="lg:col-span-3">
-            <Carte titre="Historique du dossier">
+            <Section titre="Historique du dossier">
               <Timeline historique={sinistre.historique} />
-            </Carte>
+            </Section>
           </div>
           <div className="lg:col-span-2">
-            <Carte titre="Votre déclaration">
+            <Section titre="Votre déclaration">
               <ListeInformations>
                 <Information terme="Contrat">
                   <span className="font-mono">{contrat.numero}</span>
@@ -99,10 +99,10 @@ export function SuiviSinistre() {
                   <span className="whitespace-pre-line">{sinistre.description}</span>
                 </Information>
                 <Information terme="Montant estimé">
-                  <span className="font-mono">{formaterMontant(sinistre.montantEstime)}</span>
+                  <span className="tabular-nums">{formaterMontant(sinistre.montantEstime)}</span>
                 </Information>
               </ListeInformations>
-            </Carte>
+            </Section>
           </div>
         </div>
       </div>

@@ -116,5 +116,7 @@ export interface Dashboard {
   /** null tant qu'aucun dossier n'a reçu de décision. */
   delaiMoyenTraitementJours: number | null
   tauxAcceptation: number | null
+  nombreDecisions: number
+  nombreAcceptations: number
   repartitionParType: { type: TypeSinistre; nombre: number }[]
 }

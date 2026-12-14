@@ -1,6 +1,6 @@
 import { Link, useParams } from 'react-router'
 import { BoutonCopier } from '../../components/BoutonCopier'
-import { Carte } from '../../components/Carte'
+import { Section } from '../../components/Section'
 import { DossierIntrouvable } from '../../components/DossierIntrouvable'
 import { EnTetePage } from '../../components/EnTetePage'
 import { MessageErreur } from '../../components/EtatsEcran'
@@ -63,9 +63,9 @@ export function DetailDossier() {
         }
       />
 
-      <div className="grid gap-6 lg:grid-cols-3">
-        <div className="space-y-6 lg:col-span-2">
-          <Carte titre="Informations du sinistre">
+      <div className="grid gap-10 lg:grid-cols-3">
+        <div className="space-y-10 lg:col-span-2">
+          <Section titre="Informations du sinistre">
             <ListeInformations>
               <Information large terme="Type">{LIBELLES_TYPE_SINISTRE[sinistre.type]}</Information>
               <Information large terme="Date de survenance">{formaterDate(sinistre.dateSurvenance)}</Information>
@@ -80,30 +80,30 @@ export function DetailDossier() {
                 <span className="whitespace-pre-line">{sinistre.description}</span>
               </Information>
               <Information large terme="Montant estimé">
-                <span className="font-mono">{formaterMontant(sinistre.montantEstime)}</span>
+                <span className="tabular-nums">{formaterMontant(sinistre.montantEstime)}</span>
               </Information>
               <Information large terme="Montant indemnisé">
                 {sinistre.montantIndemnise === null ? (
                   <span className="text-slate-500">Non calculé</span>
                 ) : (
-                  <span className="font-mono font-semibold text-emerald-800">{formaterMontant(sinistre.montantIndemnise)}</span>
+                  <span className="font-semibold tabular-nums text-emerald-800">{formaterMontant(sinistre.montantIndemnise)}</span>
                 )}
               </Information>
             </ListeInformations>
-          </Carte>
+          </Section>
 
-          <Carte titre="Historique">
+          <Section titre="Historique">
             <Timeline historique={sinistre.historique} />
-          </Carte>
+          </Section>
         </div>
 
-        <div className="space-y-6">
-          <Carte titre="Instruction">
+        <div className="space-y-10">
+          <Section titre="Instruction" encadree>
             {/* key : un autre dossier repart d'un panneau vierge (action choisie, commentaire...) */}
             <PanneauInstruction key={sinistre.id} sinistre={sinistre} />
-          </Carte>
+          </Section>
 
-          <Carte titre="Contrat">
+          <Section titre="Contrat">
             <ListeInformations>
               <Information terme="Numéro">
                 <span className="font-mono">{contrat.numero}</span>
@@ -118,12 +118,12 @@ export function DetailDossier() {
                 {contrat.garanties.map((garantie) => LIBELLES_TYPE_SINISTRE[garantie]).join(', ')}
               </Information>
               <Information terme="Franchise / plafond">
-                <span className="font-mono">
+                <span className="tabular-nums">
                   {formaterMontant(contrat.franchise)} / {formaterMontant(contrat.plafond)}
                 </span>
               </Information>
             </ListeInformations>
-          </Carte>
+          </Section>
         </div>
       </div>
     </>

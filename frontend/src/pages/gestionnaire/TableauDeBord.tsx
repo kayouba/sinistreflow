@@ -1,18 +1,18 @@
 import { Link } from 'react-router'
-import { Carte } from '../../components/Carte'
 import { EnTetePage } from '../../components/EnTetePage'
-import { MessageErreur } from '../../components/EtatsEcran'
-import { KpiCard } from '../../components/KpiCard'
+import { EtatVide, MessageErreur } from '../../components/EtatsEcran'
+import { Section } from '../../components/Section'
 import { SqueletteIndicateurs } from '../../components/Squelette'
 import { useDashboard } from '../../hooks/useDashboard'
 import { useTitrePage } from '../../hooks/useTitrePage'
+import { BandeauIndicateurs } from './BandeauIndicateurs'
 import { GraphiqueRepartition } from './GraphiqueRepartition'
 
 const formatDecimal = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 1 })
 
-/** Les indicateurs sans décision possible (aucun dossier décidé) s'affichent « - » plutôt que 0. */
-function afficher(valeur: number | null, unite: string): string {
-  return valeur === null ? '-' : `${formatDecimal.format(valeur)}${unite}`
+/** Sans décision rendue, délai et taux n'ont pas de sens : on affiche « - » plutôt qu'un 0 trompeur. */
+function formater(valeur: number | null): string {
+  return valeur === null ? '-' : formatDecimal.format(valeur)
 }
 
 export function TableauDeBord() {
@@ -28,44 +28,45 @@ export function TableauDeBord() {
       {isError && <MessageErreur titre="Indicateurs indisponibles" message={error.message} onReessayer={() => refetch()} />}
 
       {data && data.dossiersTotal === 0 && (
-        <Carte>
-          <p className="text-sm text-slate-600">Aucun sinistre déclaré pour le moment : les indicateurs s'afficheront dès la première déclaration.</p>
-        </Carte>
+        <EtatVide titre="Aucun sinistre déclaré" message="Les indicateurs s'afficheront dès la première déclaration." />
       )}
 
       {data && data.dossiersTotal > 0 && (
-        <div className="space-y-6">
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <KpiCard
-              libelle="Dossiers en cours"
-              valeur={String(data.dossiersEnCours)}
-              detail={`sur ${data.dossiersTotal} dossiers au total`}
-            />
-            <KpiCard
-              libelle="Déclarations tardives en cours"
-              valeur={String(data.declarationsTardivesEnCours)}
-              detail="Déclarées au-delà du délai contractuel"
-              action={
-                <Link to="/gestionnaire/dossiers?tardive=true" className="text-sm font-medium text-primaire hover:underline">
-                  Voir toutes les déclarations tardives
-                </Link>
-              }
-            />
-            <KpiCard
-              libelle="Délai moyen de traitement"
-              valeur={afficher(data.delaiMoyenTraitementJours, ' j')}
-              detail="De la déclaration à la décision (acceptation ou refus)"
-            />
-            <KpiCard
-              libelle="Taux d'acceptation"
-              valeur={afficher(data.tauxAcceptation, ' %')}
-              detail="Part des décisions qui sont des acceptations"
-            />
-          </div>
+        <div className="space-y-12">
+          <BandeauIndicateurs
+            indicateurs={[
+              {
+                libelle: 'Dossiers en cours',
+                valeur: String(data.dossiersEnCours),
+                detail: `sur ${data.dossiersTotal} au total`,
+              },
+              {
+                libelle: 'Déclarations tardives en cours',
+                valeur: String(data.declarationsTardivesEnCours),
+                detail: (
+                  <Link to="/gestionnaire/dossiers?tardive=true" className="font-medium text-primaire hover:underline">
+                    Voir toutes les déclarations tardives
+                  </Link>
+                ),
+              },
+              {
+                libelle: 'Délai moyen de décision',
+                valeur: formater(data.delaiMoyenTraitementJours),
+                unite: data.delaiMoyenTraitementJours === null ? undefined : 'jours',
+                detail: 'de la déclaration à l’acceptation ou au refus',
+              },
+              {
+                libelle: "Taux d'acceptation",
+                valeur: formater(data.tauxAcceptation),
+                unite: data.tauxAcceptation === null ? undefined : '%',
+                detail: `${data.nombreAcceptations} acceptés sur ${data.nombreDecisions} décisions`,
+              },
+            ]}
+          />
 
-          <Carte titre="Répartition des sinistres par type">
+          <Section titre="Sinistres par type">
             <GraphiqueRepartition repartition={data.repartitionParType} />
-          </Carte>
+          </Section>
         </div>
       )}
     </>

@@ -72,7 +72,7 @@ export function EtapeCirconstances({ contrat }: { contrat: Contrat }) {
             placeholder="0,00"
             {...accessibilite('montantEstime')}
             {...register('montantEstime')}
-            className={`${CLASSES_CHAMP} pr-8 font-mono`}
+            className={`${CLASSES_CHAMP} pr-8 tabular-nums`}
           />
           <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-sm text-slate-500">
             €
