@@ -156,3 +156,45 @@ Chaque décision structurante du projet : contexte, décision, alternatives éca
 - **Décision** : `CorsConfig` autorise l'origine `http://localhost:5173` (propriété `sinistreflow.cors.origines-autorisees`) sur `/api/**`, pour les méthodes GET et POST uniquement.
 - **Alternatives écartées** : `@CrossOrigin` sur chaque controller (répété et facile à oublier) ; `allowedOrigins("*")` (trop permissif) ; un proxy Vite qui ferait passer l'API pour la même origine. Le proxy est une solution valable en développement, mais en production le frontend et l'API sont souvent sur des domaines différents, et la configuration CORS sera de toute façon nécessaire.
 - **Justification** : une configuration unique, paramétrable par environnement, testée par `CorsConfigTest`.
+
+## D25. Frontend écrit à la main, versions choisies pour React 18
+
+- **Contexte** : Le cadrage du projet impose React 18. Les dernières versions de plusieurs outils exigent React 19.
+- **Décision** : le projet Vite est créé fichier par fichier (`package.json`, `vite.config.ts`, `tsconfig.json`, `index.html`), sans générateur, avec des versions exactes (pas de `^`) :
+  - React 18.3.1 ;
+  - React Router 7.18 (la 8 exige React 19) ;
+  - TanStack Query 5 ;
+  - Vite 8 ;
+  - Tailwind CSS 4 ;
+  - TypeScript 5.9.
+- **Alternatives écartées** : `npm create vite`, qui génère un projet React 19 avec des fichiers de démonstration à supprimer ; TypeScript 7 (réécriture native du compilateur, très récente) ; ESLint (une dépendance et une configuration de plus, alors que `tsc` en mode strict couvre l'essentiel pour ce projet).
+- **Justification** : chaque fichier de configuration est connu et expliqué. Les versions exactes garantissent qu'une installation demain donnera le même résultat qu'aujourd'hui. TypeScript est en mode strict avec `noUncheckedIndexedAccess` : accéder à `tableau[0]` donne un type `T | undefined`, ce qui oblige à traiter le cas vide.
+
+## D26. Le rôle actif est déduit de l'URL
+
+- **Décision** : les routes sont préfixées par `/societaire/...` ou `/gestionnaire/...`. Le sélecteur de rôle lit le préfixe pour savoir quel espace afficher, et changer de rôle revient à naviguer vers l'accueil de l'autre espace. La définition des espaces (libellé, accueil, liens) est centralisée dans `src/roles.ts`.
+- **Alternatives écartées** : un état global (Context React) ou une valeur dans le `localStorage`, à garder synchronisés avec l'URL.
+- **Justification** : une seule source de vérité. Un lien copié ou une page rechargée ouvre toujours le bon espace, et le bouton « Précédent » du navigateur fonctionne. Avec une authentification, le rôle viendrait du jeton de l'utilisateur, et un garde de route (l'équivalent d'un `CanActivate` Angular) protégerait l'espace gestionnaire.
+
+## D27. Routes déclarées dans une table (`createBrowserRouter`)
+
+- **Décision** : toutes les routes sont dans `src/router.tsx`, sous forme de tableau d'objets `{ path, element, children }`. Elles sont enfants d'un composant `Layout` qui les affiche dans son `<Outlet />`.
+- **Alternatives écartées** : des composants `<Routes>` et `<Route>` répartis dans le JSX.
+- **Justification** : c'est la forme la plus proche du tableau `Routes` d'Angular. L'ensemble des écrans se lit en un seul fichier.
+
+## D28. Tailwind CSS 4 et jetons de design en CSS
+
+- **Décision** : Tailwind 4 via son plugin Vite. Les couleurs de la marque (`primaire`, `primaire-fonce`, `primaire-clair`, `fond`) et les polices sont déclarées dans le bloc `@theme` de `src/index.css`, ce qui génère les classes correspondantes (`bg-primaire`...). Les petites briques visuelles réutilisées sont des composants (`Carte`, `EnTetePage`).
+- **Alternatives écartées** : une bibliothèque de composants (MUI, shadcn/ui), qui serait du code à expliquer ou un style générique ; des fichiers CSS par composant.
+- **Justification** : les styles sont visibles là où ils s'appliquent, et le thème est défini à un seul endroit. Tailwind 4 se configure directement en CSS, sans `tailwind.config.js`.
+
+## D29. Police Inter servie par l'application
+
+- **Décision** : paquet `@fontsource-variable/inter`, importé dans `index.css`. Les fichiers de police font partie du build.
+- **Alternatives écartées** : Google Fonts via un `<link>`.
+- **Justification** : aucun appel à un service tiers au chargement de la page. Chez un assureur, c'est un sujet RGPD (l'adresse IP du visiteur est transmise au tiers) et de politique de sécurité (CSP). La démonstration fonctionne aussi sans connexion internet.
+
+## D30. Accessibilité de base dès le squelette
+
+- **Décision** : `lang="fr"`, un lien d'évitement « Aller au contenu », un `<label>` associé au sélecteur de rôle, une navigation nommée (`aria-label`), un focus visible. `NavLink` ajoute de lui-même `aria-current="page"` sur le lien actif.
+- **Justification** : l'accessibilité est demandée par le cadrage ; elle coûte peu au départ et beaucoup à rattraper ensuite.
