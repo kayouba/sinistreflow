@@ -198,3 +198,39 @@ Chaque décision structurante du projet : contexte, décision, alternatives éca
 
 - **Décision** : `lang="fr"`, un lien d'évitement « Aller au contenu », un `<label>` associé au sélecteur de rôle, une navigation nommée (`aria-label`), un focus visible. `NavLink` ajoute de lui-même `aria-current="page"` sur le lien actif.
 - **Justification** : l'accessibilité est demandée par le cadrage ; elle coûte peu au départ et beaucoup à rattraper ensuite.
+
+## D31. Couche d'accès à l'API en trois niveaux : `client`, fonctions d'endpoint, hooks
+
+- **Décision** :
+  - `api/client.ts` est le seul endroit qui appelle `fetch`. Il préfixe l'URL (`VITE_API_URL`, par défaut `http://localhost:8080`) et transforme toute réponse en erreur en `ApiError { status, code, message }` à partir du corps `ErreurResponse` du backend. Un serveur injoignable devient `SERVEUR_INJOIGNABLE`.
+  - `api/sinistres.ts` et `api/contrats.ts` contiennent une fonction typée par endpoint.
+  - `hooks/` enveloppe ces fonctions dans `useQuery` (lecture) ou `useMutation` (écriture).
+  - `ApiError` est déclaré comme type d'erreur par défaut de TanStack Query (`Register.defaultError`), donc `error.status` et `error.code` sont typés dans tous les composants.
+- **Alternatives écartées** : axios (`fetch` suffit, une dépendance en moins) ; appels directs dans les composants (interdit par le cadrage) ; génération du client depuis l'OpenAPI (openapi-typescript, Orval), qui serait pertinente sur un vrai projet mais ajoute un outillage à expliquer.
+- **Justification** : les composants ne connaissent ni les URL ni HTTP. Les types de `types/api.ts` sont alignés à la main sur les records Java ; une génération depuis `/v3/api-docs` serait l'évolution naturelle.
+
+## D32. TanStack Query pour l'état serveur
+
+- **Décision** : les données venant de l'API ne sont jamais copiées dans un `useState`. Elles sont lues avec `useQuery` : cache par clé (`['sinistres', 'liste', filtres]`), états `isPending`, `isError`, `data`. Après une déclaration réussie, `invalidateQueries(['sinistres'])` marque toutes les listes comme périmées, et elles se rechargent.
+- **Réglages** : `staleTime` de 30 secondes. Une seule nouvelle tentative, et seulement pour les erreurs réseau ou 5xx : retenter un 404 ou un 422 ne changerait pas la réponse.
+- **Alternatives écartées** : `useEffect` + `fetch` + `useState` (il faudrait réécrire à la main le chargement, les erreurs, l'annulation et le cache) ; Redux (fait pour l'état client, pas pour l'état serveur).
+- **Comparaison Angular** : `useQuery` remplace le couple « service injecté + `subscribe` dans `ngOnInit` + `unsubscribe` dans `ngOnDestroy` ». Le composant se réaffiche tout seul quand l'état de la requête change.
+
+## D33. Formulaire de déclaration : un seul `useForm` pour les trois étapes
+
+- **Décision** : React Hook Form gère un formulaire unique. L'étape courante est un simple `useState`. Avant d'avancer, `trigger(champsDeLEtape, { shouldFocus: true })` ne valide que les champs de l'étape et place le curseur sur le premier champ en erreur. Les composants d'étape accèdent au formulaire par `useFormContext` (via `FormProvider`). La touche Entrée fait avancer d'une étape, et ne soumet qu'à la dernière.
+- **Alternatives écartées** : un formulaire par étape avec un état parent qui fusionne les valeurs (plus de code, valeurs à resynchroniser) ; un formulaire contrôlé avec `useState` par champ (un nouvel affichage à chaque frappe, validation à écrire à la main).
+- **Justification** : les valeurs sont conservées quand on revient en arrière, par exemple après une erreur 422 grâce au bouton « Modifier les circonstances ».
+- **Règle métier côté interface** : à l'étape 2, seules les garanties du contrat choisi sont proposées. Si l'on change de contrat, un type de sinistre devenu non couvert est effacé.
+
+## D34. Validation Zod alignée sur le DTO, le backend reste la référence
+
+- **Décision** : le schéma Zod (`declaration/schema.ts`) reprend les contraintes de `DeclarationRequest` (champs obligatoires, longueurs, montant positif avec au plus 2 décimales et 10 chiffres) et ajoute « pas de date future » (l'attribut `max` du champ date aide aussi). Les règles qui dépendent du contrat (période, garantie, contrat actif) ne sont vérifiées que par le backend, et son message 422 est affiché tel quel dans un encadré « Déclaration refusée ».
+- **Champs en chaînes** : un champ HTML produit toujours une chaîne. Le contrat et le montant restent donc des chaînes dans le formulaire (le montant accepte la virgule française) et sont convertis en nombres dans `versDeclarationRequest` au moment de l'envoi.
+- **Montants côté navigateur** : ils arrivent en `number` JSON et ne servent qu'à l'affichage (`Intl.NumberFormat`). Aucun calcul monétaire n'est fait côté client : l'indemnisation est calculée par le backend en `BigDecimal`.
+- **Justification** : l'utilisateur est prévenu immédiatement des erreurs de saisie, sans que le frontend duplique les règles de gestion.
+
+## D35. Composants d'état et accessibilité des formulaires
+
+- **Décision** : trois composants (`EtatChargement`, `MessageErreur`, `EtatVide`) sont utilisés par chaque écran alimenté par l'API. `MessageErreur` porte `role="alert"` et peut proposer « Réessayer ». Chaque champ a un `<label>` relié, `aria-invalid` quand il est en erreur et `aria-describedby` vers son message. La barre d'étapes est un `role="progressbar"` avec `aria-current="step"`, et le focus va sur le titre de l'étape à chaque changement.
+- **Justification** : la règle « chaque écran gère chargement, erreur et vide » est appliquée de la même façon partout, avec le même rendu. Les couleurs des statuts sont définies une seule fois (`COULEURS_STATUT` dans `StatusBadge`).
