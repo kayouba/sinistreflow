@@ -108,3 +108,13 @@ export interface ErreurResponse {
   timestamp: string
   path: string
 }
+
+export interface Dashboard {
+  dossiersTotal: number
+  dossiersEnCours: number
+  declarationsTardivesEnCours: number
+  /** null tant qu'aucun dossier n'a reçu de décision. */
+  delaiMoyenTraitementJours: number | null
+  tauxAcceptation: number | null
+  repartitionParType: { type: TypeSinistre; nombre: number }[]
+}
