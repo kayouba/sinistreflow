@@ -322,9 +322,21 @@ Chaque décision structurante du projet : contexte, décision, alternatives éca
 - **Frise de progression** (suivi sociétaire) : les 7 statuts techniques sont regroupés en 5 étapes lisibles (déclaration, instruction, décision, indemnisation, clôture). Le calcul est une fonction pure (`etapesProgression`), séparée de l'affichage, donc testable sans rendu. Un dossier refusé affiche « Refusé » à l'étape de décision, et « Sans objet » pour l'indemnisation.
 - **Squelettes de chargement** à la place des spinners sur les listes, les fiches de dossier et le tableau de bord : la forme de la page apparaît tout de suite.
 - **Titre d'onglet par page** (hook `useTitrePage`), par exemple « Dossier SIN-2026-000017 · SinistreFlow ».
-- **Direction visuelle « suisse »**, compatible avec la charte du cadrage :
-  - fond neutre `#F7F7F8` et une seule famille sans-serif (Inter) ;
-  - un seul accent, le bleu Klein `#002FA7`, qui reste un bleu profond ;
-  - des filets de 1 px au lieu d'ombres sur les blocs (seuls les toasts, qui flottent, en gardent une) ;
-  - les grands chiffres des indicateurs comme élément de composition.
+- **Direction visuelle** : voir D49, qui remplace la première version (cartes à liseré bleu).
 - **Icônes SVG** dessinées en ligne (`Icone`) à la place des caractères Unicode utilisés comme icônes (coche, flèches) : rendu identique partout, et toujours accompagnées d'un texte.
+
+## D49. Direction visuelle : la typographie et les filets plutôt que les cartes
+
+- **Contexte** : la première version reposait sur des cartes blanches identiques, avec un liseré bleu sur les indicateurs, des chiffres géants en monospace et des barres de graphique épaisses. L'ensemble faisait template de dashboard générique (retour de relecture).
+- **Décision** :
+  - **Page blanche**, sections séparées par un filet foncé de 1 px sous un titre court (`Section`). Seules les zones d'action restent encadrées : panneau d'instruction, formulaire de déclaration, choix du contrat.
+  - **Indicateurs sur un seul bandeau** (`BandeauIndicateurs`), séparés par des filets. Chiffres en Inter à chasse fixe (`tabular-nums`), unité plus petite et grise (« 7,8 jours »). Chaque sous-texte apporte une information réelle (« 8 acceptés sur 12 décisions », grâce à deux compteurs ajoutés à `/api/dashboard`) au lieu de redéfinir l'indicateur.
+  - **Graphique** trié du type le plus fréquent au moins fréquent, barres fines, valeur écrite au bout de chaque barre, sans axe gradué ni grille.
+  - **Monospace réservé** aux identifiants (références, numéros de contrat) et aux dates des tableaux et de l'historique. Les montants passent en Inter à chasse fixe.
+  - **Un seul bouton plein par zone** : l'action principale. Les autres sont à contour, et le refus est un contour rouge plutôt qu'un bloc rouge.
+  - **Listes et tableaux** délimités par des filets haut et bas, sans boîte arrondie.
+  - **En-tête** réduit au nom de l'application, sans pastille de logo.
+  - **Montant d'indemnisation** (suivi sociétaire) affiché en grand chiffre, sans encadré coloré.
+- **Alternatives écartées** : une phrase de synthèse suivie d'un tableau à barres intégrées en CSS (très lisible, mais Recharts n'aurait plus servi, et le chargement à la demande non plus) ; garder les cartes en changeant seulement les couleurs.
+- **Justification** : un outil de gestion d'assureur est dense et se lit comme un document. La hiérarchie portée par la taille, la graisse et l'alignement vieillit mieux qu'une accumulation de boîtes, et laisse ressortir les vrais signaux (statuts, déclarations tardives).
+- **Détail technique** : les filets du bandeau sont l'espace de 1 px entre les cases d'une grille posée sur un fond gris (`gap-px`). Ils restent justes en 4 colonnes comme en 2, sans bordure à calculer case par case.
