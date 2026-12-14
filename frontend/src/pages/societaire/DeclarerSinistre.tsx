@@ -7,6 +7,7 @@ import { EnTetePage } from '../../components/EnTetePage'
 import { EtatChargement, EtatVide, MessageErreur } from '../../components/EtatsEcran'
 import { useContrats } from '../../hooks/useContrats'
 import { useDeclarerSinistre } from '../../hooks/useSinistres'
+import { useTitrePage } from '../../hooks/useTitrePage'
 import { SOCIETAIRE_COURANT } from '../../roles'
 import { ConfirmationDeclaration } from './declaration/ConfirmationDeclaration'
 import { EtapeCirconstances } from './declaration/EtapeCirconstances'
@@ -32,6 +33,7 @@ export function DeclarerSinistre() {
   const [etape, setEtape] = useState(0)
   const contrats = useContrats(SOCIETAIRE_COURANT)
   const declaration = useDeclarerSinistre()
+  useTitrePage('Déclarer un sinistre')
 
   // Équivalent d'un FormGroup Angular, avec le schéma Zod comme validateur.
   // Types : valeurs pendant la saisie, contexte (inutilisé), valeurs après validation.
@@ -92,7 +94,7 @@ export function DeclarerSinistre() {
     <>
       <EnTetePage titre="Déclarer un sinistre" description="Votre déclaration est transmise à votre gestionnaire dès sa confirmation." />
 
-      <div className="mx-auto max-w-3xl rounded-lg border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+      <div className="mx-auto max-w-3xl rounded-lg border border-slate-200 bg-white p-6 sm:p-8">
         <BarreEtapes etapes={ETAPES} etapeCourante={etape} />
 
         {contrats.isPending && <EtatChargement message="Chargement de vos contrats…" />}

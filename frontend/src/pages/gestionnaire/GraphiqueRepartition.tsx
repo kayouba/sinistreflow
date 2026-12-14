@@ -3,7 +3,7 @@ import { LIBELLES_TYPE_SINISTRE } from '../../libelles'
 import type { Dashboard } from '../../types/api'
 
 /** Couleur principale de l'application (--color-primaire dans index.css). Une seule série : une seule couleur. */
-const COULEUR_BARRE = '#1e3a8a'
+const COULEUR_BARRE = '#002fa7'
 
 /**
  * Répartition des sinistres par type : barres horizontales (libellés longs lisibles, comparaison de longueurs).

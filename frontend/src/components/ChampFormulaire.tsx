@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 
 /** Classes communes des champs de saisie ; la bordure passe au rouge quand aria-invalid vaut true. */
 export const CLASSES_CHAMP =
-  'block w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm placeholder:text-slate-400 focus:border-primaire focus:outline-none focus:ring-2 focus:ring-primaire/30 aria-invalid:border-red-500 aria-invalid:ring-red-500/20'
+  'block w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-primaire focus:outline-none focus:ring-2 focus:ring-primaire/30 aria-invalid:border-red-500 aria-invalid:ring-red-500/20'
 
 interface ChampFormulaireProps {
   /** Identifiant du champ : relie le <label> au champ, et le champ à son message d'erreur. */

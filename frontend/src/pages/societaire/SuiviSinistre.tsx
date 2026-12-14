@@ -1,14 +1,19 @@
 import { Link, useParams } from 'react-router'
+import { BoutonCopier } from '../../components/BoutonCopier'
 import { Carte } from '../../components/Carte'
 import { DossierIntrouvable } from '../../components/DossierIntrouvable'
 import { EnTetePage } from '../../components/EnTetePage'
-import { EtatChargement, MessageErreur } from '../../components/EtatsEcran'
+import { MessageErreur } from '../../components/EtatsEcran'
+import { Icone } from '../../components/Icone'
 import { Information, ListeInformations } from '../../components/ListeInformations'
+import { SqueletteDossier } from '../../components/Squelette'
 import { StatusBadge } from '../../components/StatusBadge'
 import { Timeline } from '../../components/Timeline'
 import { estIdentifiantValide, useSinistre } from '../../hooks/useSinistres'
+import { useTitrePage } from '../../hooks/useTitrePage'
 import { formaterDate, formaterMontant, LIBELLES_TYPE_SINISTRE } from '../../libelles'
 import type { StatutSinistre } from '../../types/api'
+import { ProgressionDossier } from './suivi/ProgressionDossier'
 
 /** Ce que signifie chaque statut, expliqué au sociétaire sans jargon interne. */
 const EXPLICATIONS: Record<StatutSinistre, string> = {
@@ -25,12 +30,13 @@ export function SuiviSinistre() {
   // Équivalent de ActivatedRoute.snapshot.paramMap.get('id') en Angular
   const id = Number(useParams().id)
   const requete = useSinistre(id)
+  useTitrePage(requete.data ? `Suivi ${requete.data.reference}` : 'Suivi du dossier')
 
   if (!estIdentifiantValide(id) || requete.error?.status === 404) {
     return <DossierIntrouvable lienRetour="/societaire/sinistres" libelleRetour="Retour à mes sinistres" />
   }
   if (requete.isPending) {
-    return <EtatChargement message="Chargement de votre dossier…" />
+    return <SqueletteDossier libelle="Chargement de votre dossier…" />
   }
   if (requete.isError) {
     return <MessageErreur titre="Impossible d'afficher votre dossier" message={requete.error.message} onReessayer={() => requete.refetch()} />
@@ -41,18 +47,25 @@ export function SuiviSinistre() {
 
   return (
     <>
-      <Link to="/societaire/sinistres" className="mb-4 inline-block text-sm font-medium text-primaire hover:underline">
-        ← Retour à mes sinistres
+      <Link to="/societaire/sinistres" className="mb-4 inline-flex items-center gap-1.5 text-sm font-medium text-primaire hover:underline">
+        <Icone nom="retour" />
+        Retour à mes sinistres
       </Link>
       <EnTetePage
         titre={<span className="font-mono">{sinistre.reference}</span>}
         description={`${LIBELLES_TYPE_SINISTRE[sinistre.type]} survenu le ${formaterDate(sinistre.dateSurvenance)}`}
-        actions={<StatusBadge statut={sinistre.statut} />}
+        actions={
+          <div className="flex items-center gap-3">
+            <BoutonCopier texte={sinistre.reference} libelle="Copier la référence" />
+            <StatusBadge statut={sinistre.statut} />
+          </div>
+        }
       />
 
       <div className="space-y-6">
         <Carte titre="Où en est votre dossier ?">
-          <p className="text-sm text-slate-700">{EXPLICATIONS[sinistre.statut]}</p>
+          <ProgressionDossier sinistre={sinistre} />
+          <p className="mt-6 border-t border-slate-200 pt-4 text-sm text-slate-700">{EXPLICATIONS[sinistre.statut]}</p>
           {sinistre.montantIndemnise !== null && (
             <div className="mt-4 rounded-lg bg-emerald-50 p-4 ring-1 ring-inset ring-emerald-200">
               <p className="text-sm text-emerald-900">Montant de votre indemnisation</p>

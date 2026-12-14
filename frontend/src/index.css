@@ -4,16 +4,17 @@
 
 /*
  * Jetons de design : chaque variable --color-xxx devient des classes Tailwind (bg-xxx, text-xxx, border-xxx).
- * Couleur principale : bleu profond. Couleurs des statuts : voir src/components/StatusBadge (étape suivante).
+ * Direction « suisse » : fond neutre, une seule famille sans-serif, un seul accent (bleu Klein),
+ * des filets de 1 px plutôt que des ombres. Couleurs des statuts : src/components/StatusBadge.
  */
 @theme {
   --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
   --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
 
-  --color-primaire: #1e3a8a;
-  --color-primaire-fonce: #172554;
-  --color-primaire-clair: #eff6ff;
-  --color-fond: #f6f7f9;
+  --color-primaire: #002fa7;
+  --color-primaire-fonce: #00207a;
+  --color-primaire-clair: #eef2fc;
+  --color-fond: #f7f7f8;
 }
 
 body {

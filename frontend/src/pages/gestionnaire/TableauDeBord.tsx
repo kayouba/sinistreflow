@@ -1,9 +1,11 @@
 import { Link } from 'react-router'
 import { Carte } from '../../components/Carte'
 import { EnTetePage } from '../../components/EnTetePage'
-import { EtatChargement, MessageErreur } from '../../components/EtatsEcran'
+import { MessageErreur } from '../../components/EtatsEcran'
 import { KpiCard } from '../../components/KpiCard'
+import { SqueletteIndicateurs } from '../../components/Squelette'
 import { useDashboard } from '../../hooks/useDashboard'
+import { useTitrePage } from '../../hooks/useTitrePage'
 import { GraphiqueRepartition } from './GraphiqueRepartition'
 
 const formatDecimal = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 1 })
@@ -15,12 +17,13 @@ function afficher(valeur: number | null, unite: string): string {
 
 export function TableauDeBord() {
   const { data, isPending, isError, error, refetch } = useDashboard()
+  useTitrePage('Tableau de bord')
 
   return (
     <>
       <EnTetePage titre="Tableau de bord" description="Activité sinistres, tous contrats confondus." />
 
-      {isPending && <EtatChargement message="Calcul des indicateurs…" />}
+      {isPending && <SqueletteIndicateurs libelle="Calcul des indicateurs…" />}
 
       {isError && <MessageErreur titre="Indicateurs indisponibles" message={error.message} onReessayer={() => refetch()} />}
 

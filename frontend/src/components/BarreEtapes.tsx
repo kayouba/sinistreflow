@@ -1,3 +1,5 @@
+import { Icone } from './Icone'
+
 interface BarreEtapesProps {
   etapes: readonly string[]
   /** Index de l'étape affichée, à partir de 0. */
@@ -39,7 +41,7 @@ export function BarreEtapes({ etapes, etapeCourante }: BarreEtapesProps) {
                   courante || terminee ? 'bg-primaire text-white' : 'border border-slate-300 bg-white'
                 }`}
               >
-                {terminee ? '✓' : index + 1}
+                {terminee ? <Icone nom="coche" className="h-3.5 w-3.5" /> : index + 1}
               </span>
               {libelle}
             </li>

@@ -1,12 +1,16 @@
 import { Link, useParams } from 'react-router'
+import { BoutonCopier } from '../../components/BoutonCopier'
 import { Carte } from '../../components/Carte'
 import { DossierIntrouvable } from '../../components/DossierIntrouvable'
 import { EnTetePage } from '../../components/EnTetePage'
-import { EtatChargement, MessageErreur } from '../../components/EtatsEcran'
+import { MessageErreur } from '../../components/EtatsEcran'
+import { Icone } from '../../components/Icone'
 import { Information, ListeInformations } from '../../components/ListeInformations'
+import { SqueletteDossier } from '../../components/Squelette'
 import { StatusBadge } from '../../components/StatusBadge'
 import { Timeline } from '../../components/Timeline'
 import { estIdentifiantValide, useSinistre } from '../../hooks/useSinistres'
+import { useTitrePage } from '../../hooks/useTitrePage'
 import {
   formaterDate,
   formaterMontant,
@@ -18,10 +22,12 @@ import { PanneauInstruction } from './dossier/PanneauInstruction'
 export function DetailDossier() {
   const id = Number(useParams().id)
   const requete = useSinistre(id)
+  useTitrePage(requete.data ? `Dossier ${requete.data.reference}` : 'Dossier')
 
   const lienRetour = (
-    <Link to="/gestionnaire/dossiers" className="mb-4 inline-block text-sm font-medium text-primaire hover:underline">
-      ← Retour aux dossiers
+    <Link to="/gestionnaire/dossiers" className="mb-4 inline-flex items-center gap-1.5 text-sm font-medium text-primaire hover:underline">
+      <Icone nom="retour" />
+      Retour aux dossiers
     </Link>
   )
 
@@ -29,7 +35,7 @@ export function DetailDossier() {
     return <DossierIntrouvable lienRetour="/gestionnaire/dossiers" libelleRetour="Retour aux dossiers" />
   }
   if (requete.isPending) {
-    return <EtatChargement message="Chargement du dossier…" />
+    return <SqueletteDossier libelle="Chargement du dossier…" />
   }
   if (requete.isError) {
     return <MessageErreur titre="Impossible d'afficher le dossier" message={requete.error.message} onReessayer={() => requete.refetch()} />
@@ -46,6 +52,7 @@ export function DetailDossier() {
         description={`${LIBELLES_TYPE_SINISTRE[sinistre.type]} · ${contrat.titulaire}`}
         actions={
           <div className="flex flex-wrap items-center gap-2">
+            <BoutonCopier texte={sinistre.reference} libelle="Copier" />
             {sinistre.declarationTardive && (
               <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-medium text-amber-900 ring-1 ring-inset ring-amber-300">
                 Déclaration tardive

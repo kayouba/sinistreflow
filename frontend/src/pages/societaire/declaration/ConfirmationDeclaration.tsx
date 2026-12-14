@@ -1,4 +1,6 @@
 import { LienBouton } from '../../../components/Bouton'
+import { BoutonCopier } from '../../../components/BoutonCopier'
+import { Icone } from '../../../components/Icone'
 import { StatusBadge } from '../../../components/StatusBadge'
 import type { SinistreDetail } from '../../../types/api'
 
@@ -7,18 +9,19 @@ export function ConfirmationDeclaration({ sinistre }: { sinistre: SinistreDetail
   return (
     <section
       aria-labelledby="titre-confirmation"
-      className="mx-auto max-w-xl rounded-lg border border-slate-200 bg-white p-8 text-center shadow-sm"
+      className="mx-auto max-w-xl rounded-lg border border-slate-200 bg-white p-8 text-center"
     >
-      <span aria-hidden="true" className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-green-100 text-xl text-green-700">
-        ✓
+      <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-green-100 text-green-700">
+        <Icone nom="coche" className="h-6 w-6" />
       </span>
       <h2 id="titre-confirmation" className="mt-4 text-xl font-semibold text-slate-900">
         Votre sinistre a bien été déclaré
       </h2>
       <p className="mt-4 text-sm text-slate-600">Référence de votre dossier</p>
       <p className="mt-1 font-mono text-2xl font-semibold tracking-wide text-primaire">{sinistre.reference}</p>
-      <div className="mt-3">
+      <div className="mt-3 flex items-center justify-center gap-3">
         <StatusBadge statut={sinistre.statut} />
+        <BoutonCopier texte={sinistre.reference} libelle="Copier la référence" />
       </div>
       <p className="mt-4 text-sm text-slate-600">
         Conservez cette référence : elle vous sera demandée pour toute question sur votre dossier.
