@@ -259,3 +259,30 @@ Chaque décision structurante du projet : contexte, décision, alternatives éca
 
 - **Décision** : `useSinistre(id)` n'interroge l'API que si l'identifiant de l'URL est un entier positif (`enabled: estIdentifiantValide(id)`). Un identifiant invalide (`/dossiers/abc`) et un 404 de l'API affichent le même écran « Dossier introuvable », avec un lien de retour.
 - **Justification** : une requête désactivée resterait indéfiniment « en chargement ». Ce cas est donc traité avant les autres états.
+
+## D40. Définition des indicateurs du tableau de bord
+
+- **Contexte** : la spécification cite les indicateurs sans les définir.
+- **Décision** :
+  - **Dossiers en cours** : statuts DECLARE, EN_INSTRUCTION, EXPERTISE et ACCEPTE, c'est-à-dire ceux où une décision ou un paiement est encore attendu. REFUSE et INDEMNISE n'attendent plus que leur clôture.
+  - **Déclarations tardives en cours** : parmi les dossiers en cours, ceux déclarés hors délai. Ce sont ceux sur lesquels le gestionnaire doit encore agir.
+  - **Délai moyen de traitement** : nombre de jours entre la date de déclaration et la décision (première ligne d'historique vers ACCEPTE ou REFUSE ; le workflow n'en permet qu'une), en moyenne sur les dossiers décidés, arrondi au dixième.
+  - **Taux d'acceptation** : acceptations / décisions, en pourcentage.
+  - **Répartition par type** : les 6 types, y compris ceux à 0, dans l'ordre de l'enum, pour que le graphique garde toujours la même forme.
+- **Justification** : ce sont des définitions simples et explicables. Le délai et le taux valent `null` (affichés « - ») tant qu'aucune décision n'existe, plutôt qu'un 0 trompeur. Ce sont des statistiques, pas des montants : un `double` arrondi convient ici, contrairement à l'argent (D9).
+- **Calcul** : des requêtes agrégées (`count`, `group by` avec projection Spring Data) et une seule requête sur l'historique (`join fetch` du sinistre). Les dossiers ne sont pas chargés un par un.
+- **Vérification** : `DashboardServiceTest` teste le calcul avec Mockito. `DashboardIntegrationTest` vérifie les vraies requêtes sur les données de démo, dont les valeurs attendues ont été calculées à la main : 8 en cours, 2 tardifs, 7,8 jours, 66,7 %.
+
+## D41. Graphique Recharts : barres horizontales, une seule couleur
+
+- **Décision** : répartition par type en barres horizontales (les libellés longs comme « Catastrophe naturelle » restent lisibles), dans la couleur principale, sans légende puisqu'il n'y a qu'une série. Barres fines au bout arrondi, grille verticale discrète, info-bulle au survol. Un tableau masqué visuellement (`sr-only`) donne les mêmes chiffres aux lecteurs d'écran, et le graphique est `aria-hidden`.
+- **Alternatives écartées** : un camembert (comparer des angles est moins précis que comparer des longueurs) ; une couleur par type (la couleur n'apporterait aucune information, puisque le libellé est déjà sur l'axe).
+- **Point technique** : npm installait `react-is` 19 sous Recharts. `react-is` sert à reconnaître les éléments React, et sa version 19 suit le format d'éléments de React 19. `react-is` 18.3.1 est donc déclaré explicitement, dans la plage acceptée par Recharts, pour rester cohérent avec React 18.
+- **Limite** : Recharts porte le JavaScript à environ 850 Ko non compressé, et Vite le signale. L'évolution serait de charger l'écran du tableau de bord à la demande (`React.lazy` sur la route), pour que le sociétaire ne télécharge jamais la bibliothèque de graphiques.
+
+## D42. Liste des dossiers : filtres, tri et page dans l'URL
+
+- **Décision** : statut, type, délai de déclaration, page (numérotée à partir de 1 dans l'URL, à partir de 0 pour l'API) et sens du tri sont lus et écrits dans l'URL avec `useSearchParams` (`filtresUrl.ts`). Une valeur inconnue est ignorée. Changer un filtre ou le tri ramène à la page 1. Une page hors limites affiche un message avec un retour à la première page. Pendant le chargement d'une autre page, l'ancien résultat reste affiché, atténué (`placeholderData: keepPreviousData`), au lieu de faire clignoter un écran de chargement.
+- **Alternatives écartées** : filtres dans un `useState` (perdus au rechargement, impossibles à partager, bouton « Précédent » inopérant).
+- **Justification** : même principe que pour le rôle (D26) : l'URL est la source de vérité. Le tableau de bord en profite : la carte des déclarations tardives renvoie vers `/gestionnaire/dossiers?tardive=true`. Ce lien montre *toutes* les tardives, closes comprises, car la liste ne filtre que sur un statut à la fois. Le libellé du lien le dit.
+- **Accessibilité** : `<caption>` qui décrit le tri, `aria-sort` sur la colonne triée, un bouton dans l'en-tête de colonne, le nombre de résultats annoncé (`aria-live`), une pagination dans un `<nav>` nommé.
