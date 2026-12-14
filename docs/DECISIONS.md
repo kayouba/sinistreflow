@@ -9,7 +9,7 @@ Chaque décision structurante du projet : contexte, décision, alternatives éca
 - **Contexte** : Spring Initializr ne propose plus que Spring Boot 4.x. Le cadrage du projet impose Spring Boot 3.x.
 - **Décision** : Spring Boot 3.5.16 (dernière 3.x publiée), avec Java 21. Le `pom.xml` est écrit à la main, le wrapper Maven (`mvnw`) est repris d'un projet généré par Initializr.
 - **Alternatives écartées** : Spring Boot 4.x (plus récent, mais pas la version demandée et moins répandue dans les SI existants).
-- **Justification** : les SI d'assureurs migrent avec prudence ; la 3.x est la version la plus probable en mission. À noter en entretien : le support open source de la 3.5 se termine, une montée en 4.x serait la prochaine étape (passage à Jakarta EE 11, Jackson 3).
+- **Justification** : les SI d'assureurs migrent avec prudence ; la 3.x est la version la plus probable en mission. À noter : le support open source de la 3.5 se termine, une montée en 4.x serait la prochaine étape (passage à Jakarta EE 11, Jackson 3).
 
 ## D2. Pas d'authentification, sélecteur de rôle
 

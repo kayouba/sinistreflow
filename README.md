@@ -146,7 +146,7 @@ frontend/src/
   components/  composants partagés (badge, frise, sections, squelettes...)
   pages/       écrans sociétaire et gestionnaire
   notifications/  notifications (Context + portail)
-docs/          MVP.md, DECISIONS.md, INTERVIEW_NOTES.md, captures
+docs/          DECISIONS.md (décisions techniques), captures d'écran
 ```
 
 ## Limites et évolutions
