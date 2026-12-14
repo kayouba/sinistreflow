@@ -128,6 +128,7 @@ Chaque décision structurante du projet : contexte, décision, alternatives éca
 - **Alternatives écartées** : une méthode de repository par combinaison de filtres ; l'API `Specification` (Criteria), plus souple mais plus verbeuse ; Querydsl (dépendance supplémentaire).
 - **Justification** : 4 filtres, une requête lisible. Avec de nombreux filtres combinables, les `Specification` deviendraient préférables.
 - **Écart avec la spécification** : ajout d'un filtre `titulaire`, nécessaire à l'écran « Mes sinistres » du sociétaire.
+- **Tri en liste blanche** : avec une requête `@Query` écrite à la main, Spring Data ajoute le champ de tri au `ORDER BY` sans le vérifier, et un champ inconnu provoque une erreur 500 (trouvé par le test d'intégration). Le service n'accepte donc que les champs listés dans `CHAMPS_TRIABLES` et renvoie 400 sinon. Cela évite aussi de trier sur des champs internes.
 
 ## D21. Auteur des transitions fixe
 
@@ -139,3 +140,19 @@ Chaque décision structurante du projet : contexte, décision, alternatives éca
 
 - **Décision** : `springdoc-openapi-starter-webmvc-ui` 2.10.2, dont le build s'appuie précisément sur Spring Boot 3.5.16. Swagger UI est sur `/swagger-ui.html`, les endpoints sont décrits en français avec `@Operation`.
 - **Justification** : documentation et banc de test de l'API sans écrire de client. C'est le critère de fin du premier P0 (« tout est testable dans Swagger »). La branche 3.x de springdoc cible Spring Boot 4.
+
+## D23. Stratégie de tests backend : trois niveaux
+
+- **Décision** :
+  1. **Tests unitaires purs** (`SinistreWorkflowTest`, `IndemnisationServiceTest`, `RegleDeclarationTardiveTest`, `DeclarationServiceTest` avec Mockito) : les règles métier, sans Spring, en quelques millisecondes.
+  2. **Tests de la couche web** (`@WebMvcTest` : `SinistreControllerTest`, `ContratControllerTest`, `CorsConfigTest`) : seuls les controllers, le handler d'erreurs et la config MVC sont chargés, les services sont remplacés par des `@MockitoBean`. On vérifie les routes, la validation, les codes 201, 400, 404, 409, 422 et le format JSON des erreurs.
+  3. **Test d'intégration** (`@SpringBootTest` + `@AutoConfigureMockMvc` : `ParcoursSinistreIntegrationTest`) : toute l'application sur la vraie base H2 avec les données de démo. Il déroule un parcours complet DECLARE à CLOS et les vraies erreurs métier. `@Transactional` annule les écritures après chaque test.
+- **Alternatives écartées** : uniquement des tests d'intégration (lents, et un échec n'indique pas quelle couche est en cause) ; `@MockBean` (déprécié depuis Spring Boot 3.4 au profit de `@MockitoBean`) ; TestRestTemplate avec un vrai serveur (inutile ici, MockMvc suffit).
+- **Justification** : c'est la pyramide des tests. Beaucoup de tests rapides sur les règles, quelques tests ciblés sur le HTTP, un test qui prouve que tout s'assemble. Ce dernier a d'ailleurs trouvé le bug du tri (D20), que les tests avec mocks ne pouvaient pas voir.
+
+## D24. CORS configuré côté Spring
+
+- **Contexte** : le frontend Vite (port 5173) et l'API (port 8080) ont des origines différentes, le navigateur bloque donc les appels par défaut.
+- **Décision** : `CorsConfig` autorise l'origine `http://localhost:5173` (propriété `sinistreflow.cors.origines-autorisees`) sur `/api/**`, pour les méthodes GET et POST uniquement.
+- **Alternatives écartées** : `@CrossOrigin` sur chaque controller (répété et facile à oublier) ; `allowedOrigins("*")` (trop permissif) ; un proxy Vite qui ferait passer l'API pour la même origine. Le proxy est une solution valable en développement, mais en production le frontend et l'API sont souvent sur des domaines différents, et la configuration CORS sera de toute façon nécessaire.
+- **Justification** : une configuration unique, paramétrable par environnement, testée par `CorsConfigTest`.
