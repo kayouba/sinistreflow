@@ -4,6 +4,7 @@ import type {
   SinistreDetail,
   SinistreResume,
   StatutSinistre,
+  TransitionRequest,
   TypeSinistre,
 } from '../types/api'
 import { get, post } from './client'
@@ -31,4 +32,16 @@ export function rechercherSinistres(filtres: FiltresSinistres): Promise<PageResp
 
 export function declarerSinistre(demande: DeclarationRequest): Promise<SinistreDetail> {
   return post<SinistreDetail>('/api/sinistres', demande)
+}
+
+export function obtenirSinistre(id: number): Promise<SinistreDetail> {
+  return get<SinistreDetail>(`/api/sinistres/${id}`)
+}
+
+export function listerTransitionsPossibles(id: number): Promise<StatutSinistre[]> {
+  return get<StatutSinistre[]>(`/api/sinistres/${id}/transitions-possibles`)
+}
+
+export function changerStatut(id: number, demande: TransitionRequest): Promise<SinistreDetail> {
+  return post<SinistreDetail>(`/api/sinistres/${id}/transitions`, demande)
 }

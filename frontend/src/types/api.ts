@@ -95,6 +95,11 @@ export interface DeclarationRequest {
   montantEstime: number
 }
 
+export interface TransitionRequest {
+  statut: StatutSinistre
+  commentaire?: string
+}
+
 /** Corps de toutes les réponses d'erreur du backend (ErreurResponse). */
 export interface ErreurResponse {
   status: number

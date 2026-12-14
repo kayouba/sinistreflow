@@ -1,13 +1,15 @@
 import type { ButtonHTMLAttributes } from 'react'
 import { Link, type LinkProps } from 'react-router'
 
-type Variante = 'primaire' | 'secondaire'
+type Variante = 'primaire' | 'secondaire' | 'danger'
 
 const CLASSES: Record<Variante, string> = {
   primaire:
     'bg-primaire text-white hover:bg-primaire-fonce disabled:bg-slate-400',
   secondaire:
     'border border-slate-300 bg-white text-slate-800 hover:bg-slate-50 disabled:text-slate-400',
+  danger:
+    'bg-red-700 text-white hover:bg-red-800 disabled:bg-slate-400',
 }
 
 const BASE =

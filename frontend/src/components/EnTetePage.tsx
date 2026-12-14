@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react'
 
 interface EnTetePageProps {
-  titre: string
+  /** Texte ou JSX (par exemple une référence en police monospace). */
+  titre: ReactNode
   description?: string
   /** Zone à droite du titre, pour un bouton d'action par exemple. */
   actions?: ReactNode
