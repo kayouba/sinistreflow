@@ -32,8 +32,9 @@ export function GraphiqueRepartition({ repartition }: { repartition: Dashboard['
               formatter={(valeur) => [`${String(valeur)} dossier(s)`, 'Sinistres']}
               contentStyle={{ borderRadius: 6, borderColor: '#e2e8f0', fontSize: 13 }}
             />
-            {/* Bout de barre arrondi (4 px) côté valeur, base droite contre l'axe */}
-            <Bar dataKey="nombre" fill={COULEUR_BARRE} radius={[0, 4, 4, 0]} maxBarSize={22} />
+            {/* Bout de barre arrondi (4 px) côté valeur, base droite contre l'axe.
+                Pas d'animation d'entrée : un outil de gestion affiche ses chiffres immédiatement. */}
+            <Bar dataKey="nombre" fill={COULEUR_BARRE} radius={[0, 4, 4, 0]} maxBarSize={22} isAnimationActive={false} />
           </BarChart>
         </ResponsiveContainer>
       </div>
