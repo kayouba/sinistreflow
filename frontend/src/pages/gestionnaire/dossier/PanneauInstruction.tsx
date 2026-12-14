@@ -4,6 +4,7 @@ import { CLASSES_CHAMP, ChampFormulaire, idDescription } from '../../../componen
 import { EtatChargement, MessageErreur } from '../../../components/EtatsEcran'
 import { useChangerStatut, useTransitionsPossibles } from '../../../hooks/useSinistres'
 import { formaterMontant, LIBELLES_ACTION, LIBELLES_STATUT } from '../../../libelles'
+import { useNotifications } from '../../../notifications/contexte'
 import type { SinistreDetail, StatutSinistre } from '../../../types/api'
 
 /**
@@ -14,11 +15,11 @@ import type { SinistreDetail, StatutSinistre } from '../../../types/api'
 export function PanneauInstruction({ sinistre }: { sinistre: SinistreDetail }) {
   const transitions = useTransitionsPossibles(sinistre.id)
   const changement = useChangerStatut(sinistre.id)
+  const { notifier } = useNotifications()
 
   const [actionChoisie, setActionChoisie] = useState<StatutSinistre | null>(null)
   const [commentaire, setCommentaire] = useState('')
   const [erreurMotif, setErreurMotif] = useState<string | null>(null)
-  const [dernierStatutApplique, setDernierStatutApplique] = useState<StatutSinistre | null>(null)
 
   const motifObligatoire = actionChoisie === 'REFUSE'
 
@@ -26,7 +27,6 @@ export function PanneauInstruction({ sinistre }: { sinistre: SinistreDetail }) {
     setActionChoisie(statut)
     setCommentaire('')
     setErreurMotif(null)
-    setDernierStatutApplique(null)
     changement.reset()
   }
 
@@ -43,8 +43,8 @@ export function PanneauInstruction({ sinistre }: { sinistre: SinistreDetail }) {
     changement.mutate(
       { statut: actionChoisie, commentaire: texte === '' ? undefined : texte },
       {
-        onSuccess: () => {
-          setDernierStatutApplique(actionChoisie)
+        onSuccess: (dossier) => {
+          notifier(`${dossier.reference} : dossier passé au statut « ${LIBELLES_STATUT[dossier.statut]} ».`)
           setActionChoisie(null)
           setCommentaire('')
         },
@@ -69,12 +69,6 @@ export function PanneauInstruction({ sinistre }: { sinistre: SinistreDetail }) {
 
   return (
     <div className="space-y-4">
-      {dernierStatutApplique && (
-        <p role="status" className="rounded-md bg-green-50 p-3 text-sm text-green-900">
-          Le dossier est passé au statut « {LIBELLES_STATUT[dernierStatutApplique]} ».
-        </p>
-      )}
-
       {changement.isError && changement.error.status === 409 && (
         <MessageErreur titre="Le dossier a été modifié entre-temps" message={changement.error.message}>
           <p className="text-red-800">Son état actuel est affiché ; choisissez à nouveau une action.</p>
