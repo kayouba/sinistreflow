@@ -1,6 +1,8 @@
+import { Suspense } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router'
 import { ESPACES, roleDepuisChemin } from '../roles'
 import { SelecteurRole } from './SelecteurRole'
+import { SqueletteIndicateurs } from './Squelette'
 
 /**
  * Cadre commun à toutes les pages : en-tête, navigation de l'espace actif, puis la page courante.
@@ -60,7 +62,10 @@ export function Layout() {
       </header>
 
       <main id="contenu" className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
-        <Outlet />
+        {/* Pendant le téléchargement d'un écran chargé à la demande (lazy), React affiche ce squelette */}
+        <Suspense fallback={<SqueletteIndicateurs libelle="Chargement de l'écran…" />}>
+          <Outlet />
+        </Suspense>
       </main>
     </div>
   )
