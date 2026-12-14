@@ -1,6 +1,7 @@
 package com.kayouba.sinistreflow.sinistre;
 
 import com.kayouba.sinistreflow.common.PageResponse;
+import com.kayouba.sinistreflow.sinistre.dto.CriteresRecherche;
 import com.kayouba.sinistreflow.sinistre.dto.DeclarationRequest;
 import com.kayouba.sinistreflow.sinistre.dto.SinistreDetailDto;
 import com.kayouba.sinistreflow.sinistre.dto.SinistreResumeDto;
@@ -55,15 +56,16 @@ public class SinistreController {
 
     @GetMapping
     @Operation(summary = "Liste filtrable et paginée des sinistres",
-            description = "Filtres facultatifs. Pagination à partir de 0 ; tri par défaut : date de déclaration décroissante.")
+            description = "Filtres facultatifs ; recherche porte sur la référence et le titulaire. Pagination à partir de 0 ; tri par défaut : date de déclaration décroissante.")
     public PageResponse<SinistreResumeDto> rechercher(
             @RequestParam(required = false) StatutSinistre statut,
             @RequestParam(required = false) TypeSinistre type,
             @RequestParam(required = false) Boolean tardive,
             @RequestParam(required = false) String titulaire,
+            @RequestParam(required = false) String recherche,
             @ParameterObject
             @PageableDefault(size = 10, sort = "dateDeclaration", direction = Sort.Direction.DESC) Pageable pageable) {
-        return sinistreService.rechercher(statut, type, tardive, titulaire, pageable);
+        return sinistreService.rechercher(new CriteresRecherche(statut, type, tardive, titulaire, recherche), pageable);
     }
 
     @GetMapping("/{id}")

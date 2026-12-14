@@ -148,6 +148,12 @@ class ParcoursSinistreIntegrationTest {
                 .andExpect(jsonPath("$.elements.length()").value(5));
         mockMvc.perform(get("/api/sinistres").param("tardive", "true"))
                 .andExpect(jsonPath("$.totalElements").value(5));
+        // Recherche libre, insensible à la casse, sur le titulaire ou la référence
+        mockMvc.perform(get("/api/sinistres").param("recherche", "BERNARD"))
+                .andExpect(jsonPath("$.totalElements").value(5));
+        mockMvc.perform(get("/api/sinistres").param("recherche", "000012"))
+                .andExpect(jsonPath("$.totalElements").value(1))
+                .andExpect(jsonPath("$.elements[0].reference").value("SIN-2026-000012"));
         mockMvc.perform(get("/api/sinistres").param("sort", "montantEstime,desc").param("size", "1"))
                 .andExpect(jsonPath("$.elements[0].montantEstime").value(15800.00));
         mockMvc.perform(get("/api/sinistres").param("sort", "inconnu"))

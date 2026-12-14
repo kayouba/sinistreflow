@@ -23,9 +23,12 @@ public interface SinistreRepository extends JpaRepository<Sinistre, Long> {
               and (:type is null or s.type = :type)
               and (:tardive is null or s.declarationTardive = :tardive)
               and (:titulaire is null or s.contrat.titulaire = :titulaire)
+              and (:recherche is null
+                   or lower(s.reference) like lower(concat('%', :recherche, '%'))
+                   or lower(s.contrat.titulaire) like lower(concat('%', :recherche, '%')))
             """)
     Page<Sinistre> rechercher(StatutSinistre statut, TypeSinistre type, Boolean tardive, String titulaire,
-                              Pageable pageable);
+                              String recherche, Pageable pageable);
 
     long countByStatutIn(Collection<StatutSinistre> statuts);
 

@@ -8,6 +8,7 @@ import com.kayouba.sinistreflow.common.TransitionInterditeException;
 import com.kayouba.sinistreflow.contrat.StatutContrat;
 import com.kayouba.sinistreflow.contrat.TypeContrat;
 import com.kayouba.sinistreflow.contrat.dto.ContratDto;
+import com.kayouba.sinistreflow.sinistre.dto.CriteresRecherche;
 import com.kayouba.sinistreflow.sinistre.dto.DeclarationRequest;
 import com.kayouba.sinistreflow.sinistre.dto.SinistreDetailDto;
 import com.kayouba.sinistreflow.sinistre.dto.TransitionRequest;
@@ -32,7 +33,6 @@ import static org.hamcrest.Matchers.allOf;
 import static org.hamcrest.Matchers.containsString;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -140,16 +140,17 @@ class SinistreControllerTest {
 
     @Test
     void rechercher_transmet_les_filtres_et_la_pagination_par_defaut() throws Exception {
-        when(sinistreService.rechercher(any(), any(), any(), any(), any()))
+        when(sinistreService.rechercher(any(), any()))
                 .thenReturn(new PageResponse<>(List.of(), 0, 10, 0, 0));
 
-        mockMvc.perform(get("/api/sinistres").param("statut", "EXPERTISE").param("tardive", "true"))
+        mockMvc.perform(get("/api/sinistres").param("statut", "EXPERTISE").param("tardive", "true").param("recherche", "  durand "))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.elements").isArray())
                 .andExpect(jsonPath("$.totalElements").value(0));
 
         ArgumentCaptor<Pageable> pageable = ArgumentCaptor.forClass(Pageable.class);
-        verify(sinistreService).rechercher(eq(StatutSinistre.EXPERTISE), isNull(), eq(true), isNull(), pageable.capture());
+        verify(sinistreService).rechercher(
+                eq(new CriteresRecherche(StatutSinistre.EXPERTISE, null, true, null, "durand")), pageable.capture());
         assertThat(pageable.getValue().getPageNumber()).isZero();
         assertThat(pageable.getValue().getPageSize()).isEqualTo(10);
         assertThat(pageable.getValue().getSort()).isEqualTo(Sort.by(Sort.Direction.DESC, "dateDeclaration"));

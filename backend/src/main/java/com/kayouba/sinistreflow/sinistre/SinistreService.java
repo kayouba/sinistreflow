@@ -4,6 +4,7 @@ import com.kayouba.sinistreflow.common.PageResponse;
 import com.kayouba.sinistreflow.common.ParametreInvalideException;
 import com.kayouba.sinistreflow.common.RegleMetierException;
 import com.kayouba.sinistreflow.common.RessourceIntrouvableException;
+import com.kayouba.sinistreflow.sinistre.dto.CriteresRecherche;
 import com.kayouba.sinistreflow.sinistre.dto.SinistreDetailDto;
 import com.kayouba.sinistreflow.sinistre.dto.SinistreResumeDto;
 import com.kayouba.sinistreflow.sinistre.dto.TransitionRequest;
@@ -50,8 +51,7 @@ public class SinistreService {
         this.clock = clock;
     }
 
-    public PageResponse<SinistreResumeDto> rechercher(StatutSinistre statut, TypeSinistre type, Boolean tardive,
-                                                      String titulaire, Pageable pageable) {
+    public PageResponse<SinistreResumeDto> rechercher(CriteresRecherche criteres, Pageable pageable) {
         for (Sort.Order ordre : pageable.getSort()) {
             if (!CHAMPS_TRIABLES.contains(ordre.getProperty())) {
                 throw new ParametreInvalideException("Tri impossible sur le champ « " + ordre.getProperty()
@@ -59,7 +59,8 @@ public class SinistreService {
             }
         }
         return PageResponse.depuis(
-                sinistreRepository.rechercher(statut, type, tardive, titulaire, pageable),
+                sinistreRepository.rechercher(criteres.statut(), criteres.type(), criteres.tardive(),
+                        criteres.titulaire(), criteres.recherche(), pageable),
                 SinistreResumeDto::depuis);
     }
 
