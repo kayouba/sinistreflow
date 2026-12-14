@@ -21,7 +21,7 @@ Chaque décision structurante du projet : contexte, décision, alternatives éca
 ## D3. Organisation du backend par fonctionnalité, classes à plat
 
 - **Contexte** : Le cadrage du projet demande des packages `contrat/`, `sinistre/`, `dashboard/`, `common/`.
-- **Décision** : un package par fonctionnalité, et dans chacun les classes à plat (entité, repository, service, controller). Seuls les DTO auront éventuellement un sous-package `dto` si leur nombre le justifie.
+- **Décision** : un package par fonctionnalité, et dans chacun les classes à plat (entité, repository, service, controller). Les DTO sont regroupés dans un sous-package `dto` (`contrat/dto`, `sinistre/dto`) : ce sont les seules classes visibles de l'extérieur, les isoler rend le contrat de l'API facile à repérer.
 - **Alternatives écartées** : découpage par couche (`controller/`, `service/`, `repository/` à la racine) ; architecture hexagonale.
 - **Justification** : tout ce qui concerne un sinistre est au même endroit, ce qui se lit et se présente facilement. Avec moins de 15 classes par package, des sous-packages par couche ajouteraient de la navigation sans clarté.
 
@@ -85,3 +85,57 @@ Chaque décision structurante du projet : contexte, décision, alternatives éca
 - **Décision** : `jdbc:h2:mem:sinistreflow`, `ddl-auto=create-drop`, console H2 sur `/h2-console`.
 - **Alternatives écartées** : PostgreSQL (nécessite une installation ou Docker, exclus du MVP) ; Flyway pour versionner le schéma.
 - **Justification** : le projet démarre sans aucune configuration. Évolution prévue : PostgreSQL avec Flyway, et `ddl-auto=validate` pour que Hibernate vérifie le schéma sans le modifier.
+
+## D14. Exceptions métier typées et handler global unique
+
+- **Décision** : une classe abstraite `MetierException` porte un `code` stable et un message lisible. Trois sous-classes, une par statut HTTP : `RessourceIntrouvableException` (404), `TransitionInterditeException` (409), `RegleMetierException` (422). Un `@RestControllerAdvice` (`GlobalExceptionHandler`) les convertit toutes au format `ErreurResponse { status, code, message, timestamp, path }`. Il gère aussi les erreurs de Spring : 400 pour la validation, un JSON illisible, un paramètre mal typé ou un tri inconnu, 404 pour une URL inconnue, et 500 générique sans détail technique, avec trace dans les logs.
+- **Alternatives écartées** : `ResponseStatusException` levée dans les services (le service dépendrait de HTTP) ; `ProblemDetail` (RFC 9457, intégré à Spring 6).
+- **Justification** : les services ne connaissent pas HTTP, ils expriment une situation métier. Le code (`CONTRAT_INACTIF`...) permet au frontend de réagir sans analyser le texte du message. `ProblemDetail` serait le standard à adopter ensuite : le format demandé par la spécification en est très proche.
+
+## D15. 422 pour une règle métier, 400 pour des données mal formées
+
+- **Décision** : Bean Validation sur les DTO contrôle la forme (champ manquant, montant négatif, plus de 2 décimales) et renvoie 400. Les services contrôlent le fond (contrat actif, période, garantie, motif de refus) et renvoient 422. La date de survenance dans le futur est traitée en 422 `HORS_PERIODE`, comme le prévoit la règle 2 de la spécification.
+- **Justification** : 400 signifie « requête incorrecte en soi », 422 signifie « requête correcte mais refusée par une règle de gestion ». Les messages de validation sont écrits en français dans les annotations, pour être affichés directement.
+
+## D16. Workflow dans une table de transitions
+
+- **Décision** : `SinistreWorkflow` contient une `Map<StatutSinistre, EnumSet<StatutSinistre>>` : pour chaque statut, les statuts accessibles. Deux méthodes : `transitionsPossibles` (utilisée par l'endpoint du même nom, donc par les boutons d'action de l'interface) et `verifierTransition` (lève une 409).
+- **Alternatives écartées** : des `if` ou un `switch` répartis dans le service ; une méthode abstraite par valeur d'enum (pattern State) ; Spring State Machine.
+- **Justification** : le cycle de vie se lit d'un coup d'œil, au même endroit, et l'interface ne peut pas proposer une action que le backend refuserait. Un test vérifie les 49 paires (statut actuel, statut visé). Spring State Machine serait disproportionné pour 7 statuts.
+- **Ordre des contrôles d'une transition** : d'abord le workflow (409), puis les règles propres au statut visé (motif de refus obligatoire : 422). Les données de démonstration passent elles aussi par `verifierTransition`.
+
+## D17. Horloge injectée (`Clock`)
+
+- **Décision** : un bean `Clock` (`HorlogeConfig`) est injecté partout où l'on a besoin de la date du jour : déclaration, transitions, seed, réponses d'erreur.
+- **Alternatives écartées** : appeler `LocalDate.now()` directement.
+- **Justification** : les règles dépendent de « aujourd'hui » (date future, déclaration tardive). Avec une horloge fixe en test, les tests ne dépendent pas du jour où ils sont exécutés.
+
+## D18. DTO en records, conversion par une méthode statique `depuis(...)`
+
+- **Décision** : chaque DTO est un `record` avec une méthode `depuis(entité)`. Les conversions sont faites dans les services, à l'intérieur de la transaction.
+- **Alternatives écartées** : MapStruct (dépendance et génération de code pour une dizaine de champs) ; renvoyer les entités (fuite du modèle de base, risque de boucle JSON entre `Sinistre` et `HistoriqueStatut`, chargement paresseux hors transaction).
+- **Justification** : le code de conversion est visible et trivial. Comme `open-in-view` est désactivé (D12), la conversion doit se faire dans le service, là où la session JPA est ouverte.
+
+## D19. Pagination : `Pageable` en entrée, `PageResponse` en sortie
+
+- **Décision** : le controller reçoit un `Pageable` (`page`, `size`, `sort`), avec par défaut 10 éléments triés par date de déclaration décroissante et 100 éléments maximum par page. Il renvoie un record `PageResponse { elements, page, taille, totalElements, totalPages }`. Les pages commencent à 0.
+- **Alternatives écartées** : renvoyer directement le `Page` de Spring Data.
+- **Justification** : la sérialisation JSON de `Page` n'est pas un format stable (Spring Data affiche d'ailleurs un avertissement à ce sujet) et expose des détails internes. Notre format est explicite et documenté dans Swagger.
+
+## D20. Filtres facultatifs par une requête JPQL unique
+
+- **Décision** : une seule requête `@Query` dans laquelle chaque filtre est désactivé quand le paramètre est `null` (`:statut is null or s.statut = :statut`). Un `@EntityGraph` charge le contrat dans la même requête.
+- **Alternatives écartées** : une méthode de repository par combinaison de filtres ; l'API `Specification` (Criteria), plus souple mais plus verbeuse ; Querydsl (dépendance supplémentaire).
+- **Justification** : 4 filtres, une requête lisible. Avec de nombreux filtres combinables, les `Specification` deviendraient préférables.
+- **Écart avec la spécification** : ajout d'un filtre `titulaire`, nécessaire à l'écran « Mes sinistres » du sociétaire.
+
+## D21. Auteur des transitions fixe
+
+- **Décision** : sans authentification, toutes les transitions sont attribuées à « Claire Moreau (gestionnaire) » (constante `SinistreService.AUTEUR_GESTIONNAIRE`). La déclaration est attribuée au titulaire du contrat.
+- **Alternatives écartées** : un champ `auteur` dans la requête (n'importe qui pourrait signer à la place d'un autre) ; un en-tête HTTP personnalisé.
+- **Justification** : la traçabilité est en place et sera branchée sur l'utilisateur connecté (`SecurityContext`) quand Spring Security sera ajouté.
+
+## D22. springdoc-openapi 2.10.2
+
+- **Décision** : `springdoc-openapi-starter-webmvc-ui` 2.10.2, dont le build s'appuie précisément sur Spring Boot 3.5.16. Swagger UI est sur `/swagger-ui.html`, les endpoints sont décrits en français avec `@Operation`.
+- **Justification** : documentation et banc de test de l'API sans écrire de client. C'est le critère de fin du premier P0 (« tout est testable dans Swagger »). La branche 3.x de springdoc cible Spring Boot 4.
