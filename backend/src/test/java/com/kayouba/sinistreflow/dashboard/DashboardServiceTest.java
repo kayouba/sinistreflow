@@ -63,6 +63,8 @@ class DashboardServiceTest {
         // (4 + 6 + 10) / 3 = 6,67 arrondi à 6,7 ; 2 acceptations sur 3 décisions = 66,7 %
         assertThat(indicateurs.delaiMoyenTraitementJours()).isEqualTo(6.7);
         assertThat(indicateurs.tauxAcceptation()).isEqualTo(66.7);
+        assertThat(indicateurs.nombreDecisions()).isEqualTo(3);
+        assertThat(indicateurs.nombreAcceptations()).isEqualTo(2);
     }
 
     @Test

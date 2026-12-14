@@ -34,6 +34,8 @@ class DashboardIntegrationTest {
                 .andExpect(jsonPath("$.declarationsTardivesEnCours").value(2))
                 .andExpect(jsonPath("$.delaiMoyenTraitementJours").value(7.8))
                 .andExpect(jsonPath("$.tauxAcceptation").value(66.7))
+                .andExpect(jsonPath("$.nombreDecisions").value(12))
+                .andExpect(jsonPath("$.nombreAcceptations").value(8))
                 .andExpect(jsonPath("$.repartitionParType.length()").value(6))
                 .andExpect(jsonPath("$.repartitionParType[0].type").value("COLLISION"))
                 .andExpect(jsonPath("$.repartitionParType[0].nombre").value(4));

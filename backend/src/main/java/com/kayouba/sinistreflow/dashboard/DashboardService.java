@@ -41,13 +41,16 @@ public class DashboardService {
 
     public DashboardDto calculer() {
         List<HistoriqueStatut> decisions = historiqueRepository.findAvecSinistreParNouveauStatut(STATUTS_DECISION);
+        long acceptations = compterAcceptations(decisions);
 
         return new DashboardDto(
                 sinistreRepository.count(),
                 sinistreRepository.countByStatutIn(STATUTS_EN_COURS),
                 sinistreRepository.countByDeclarationTardiveTrueAndStatutIn(STATUTS_EN_COURS),
                 delaiMoyenTraitementJours(decisions),
-                tauxAcceptation(decisions),
+                tauxAcceptation(decisions.size(), acceptations),
+                decisions.size(),
+                acceptations,
                 repartitionParType());
     }
 
@@ -64,15 +67,18 @@ public class DashboardService {
         return arrondiAuDixieme(moyenne);
     }
 
-    /** Part des décisions qui sont des acceptations, en pourcentage arrondi à 0,1. */
-    private Double tauxAcceptation(List<HistoriqueStatut> decisions) {
-        if (decisions.isEmpty()) {
-            return null;
-        }
-        long acceptations = decisions.stream()
+    private long compterAcceptations(List<HistoriqueStatut> decisions) {
+        return decisions.stream()
                 .filter(decision -> decision.getNouveauStatut() == StatutSinistre.ACCEPTE)
                 .count();
-        return arrondiAuDixieme(100.0 * acceptations / decisions.size());
+    }
+
+    /** Part des décisions qui sont des acceptations, en pourcentage arrondi à 0,1. */
+    private Double tauxAcceptation(long nombreDecisions, long acceptations) {
+        if (nombreDecisions == 0) {
+            return null;
+        }
+        return arrondiAuDixieme(100.0 * acceptations / nombreDecisions);
     }
 
     /** Tous les types, dans l'ordre de l'enum, y compris ceux à 0 : le graphique garde toujours la même forme. */
